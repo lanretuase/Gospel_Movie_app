@@ -1,0 +1,392 @@
+{% extends "base.html" %}
+
+{% block title %}Gospel Movies - World's #1 Gospel Streaming Platform{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-bg"></div>
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <div class="hero-content">
+                    <h1 class="hero-title">Unlimited Gospel Movies</h1>
+                    <p class="hero-subtitle">
+                        Stream thousands of inspirational movies, documentaries, and faith-based content. 
+                        Experience the power of gospel entertainment like never before.
+                    </p>
+                    <div class="hero-buttons">
+                        {% if not current_user.is_authenticated %}
+                        <a href="{{ url_for('register') }}" class="btn btn-primary-custom me-3">
+                            <i class="fas fa-play me-2"></i>Start Watching Free
+                        </a>
+                        <a href="{{ url_for('movies') }}" class="btn btn-outline-custom">
+                            <i class="fas fa-info-circle me-2"></i>Learn More
+                        </a>
+                        {% else %}
+                        <a href="{{ url_for('movies') }}" class="btn btn-primary-custom me-3">
+                            <i class="fas fa-play me-2"></i>Continue Watching
+                        </a>
+                        {% if continue_watching %}
+                        <a href="{{ url_for('watch_movie', movie_id=continue_watching[0][1].id) }}" class="btn btn-outline-custom">
+                            <i class="fas fa-redo me-2"></i>Resume Last Movie
+                        </a>
+                        {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-image text-center">
+                    {% if featured_movies %}
+                    <div class="featured-preview">
+                        <img src="{{ featured_movies[0].thumbnail or '/static/images/default-movie.jpg' }}" 
+                             alt="{{ featured_movies[0].title }}" 
+                             class="img-fluid rounded-3 shadow-lg"
+                             style="max-height: 400px; object-fit: cover;">
+                        <div class="play-overlay position-absolute top-50 start-50 translate-middle">
+                            <a href="{{ url_for('movie_detail', movie_id=featured_movies[0].id) }}" 
+                               class="btn btn-primary-custom btn-lg rounded-circle p-3">
+                                <i class="fas fa-info fa-2x"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Movies Section -->
+{% if featured_movies %}
+<section class="content-section">
+    <div class="container">
+        <h2 class="section-title">
+            <i class="fas fa-star text-warning me-2"></i>Featured Movies
+        </h2>
+        <div class="row">
+            {% for movie in featured_movies %}
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="movie-card" onclick="window.location.href='{{ url_for('movie_detail', movie_id=movie.id) }}'">
+                    <div class="position-relative">
+                        <img src="{{ movie.thumbnail or '/static/images/default-movie.jpg' }}" 
+                             alt="{{ movie.title }}" 
+                             class="card-img-top">
+                        <div class="position-absolute top-0 end-0 m-2">
+                            <span class="badge bg-warning text-dark">
+                                <i class="fas fa-star me-1"></i>Featured
+                            </span>
+                        </div>
+                        <div class="position-absolute bottom-0 start-0 m-2">
+                            <span class="badge bg-dark">{{ movie.duration }} min</span>
+                        </div>
+                    </div>
+                    <div class="movie-card-body">
+                        <h5 class="movie-title">{{ movie.title }}</h5>
+                        <div class="movie-meta">
+                            <span class="me-2">{{ movie.release_year }}</span>
+                            <span class="me-2">•</span>
+                            <span class="me-2">{{ movie.genre }}</span>
+                            {% if movie.app_rating > 0 %}
+                            <span class="me-2">•</span>
+                            <span class="text-warning">
+                                <i class="fas fa-star"></i> {{ "%.1f"|format(movie.app_rating) }}
+                            </span>
+                            {% endif %}
+                        </div>
+                        <p class="movie-description">{{ movie.description }}</p>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <button class="btn btn-sm btn-outline-custom" 
+                                    onclick="event.stopPropagation(); addToWatchlist({{ movie.id }})">
+                                <i class="fas fa-plus me-1"></i>My List
+                            </button>
+                            <div class="text-muted small">
+                                <i class="fas fa-eye me-1"></i>{{ movie.view_count }} views
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Continue Watching Section -->
+{% if current_user.is_authenticated and continue_watching %}
+<section class="content-section">
+    <div class="container">
+        <h2 class="section-title">
+            <i class="fas fa-play-circle text-primary me-2"></i>Continue Watching
+        </h2>
+        <div class="row">
+            {% for history, movie in continue_watching %}
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="movie-card" onclick="window.location.href='{{ url_for('movie_detail', movie_id=movie.id) }}'">
+                    <div class="position-relative">
+                        <img src="{{ movie.thumbnail or '/static/images/default-movie.jpg' }}" 
+                             alt="{{ movie.title }}" 
+                             class="card-img-top">
+                        <div class="position-absolute bottom-0 start-0 w-100">
+                            <div class="progress" style="height: 4px; border-radius: 0;">
+                                <div class="progress-bar bg-danger" 
+                                     style="width: {{ history.progress }}%"></div>
+                            </div>
+                        </div>
+                        <div class="position-absolute top-0 end-0 m-2">
+                            <span class="badge bg-primary">{{ "%.0f"|format(history.progress) }}%</span>
+                        </div>
+                    </div>
+                    <div class="movie-card-body">
+                        <h5 class="movie-title">{{ movie.title }}</h5>
+                        <div class="movie-meta">
+                            <span class="me-2">{{ movie.release_year }}</span>
+                            <span class="me-2">•</span>
+                            <span>{{ movie.genre }}</span>
+                        </div>
+                        <p class="movie-description">{{ movie.description }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Trending Movies Section -->
+{% if trending_movies %}
+<section class="content-section">
+    <div class="container">
+        <h2 class="section-title">
+            <i class="fas fa-fire text-danger me-2"></i>Trending Now
+        </h2>
+        <div class="row">
+            {% for movie in trending_movies %}
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="movie-card" onclick="window.location.href='{{ url_for('movie_detail', movie_id=movie.id) }}'">
+                    <div class="position-relative">
+                        <img src="{{ movie.thumbnail or '/static/images/default-movie.jpg' }}" 
+                             alt="{{ movie.title }}" 
+                             class="card-img-top">
+                        <div class="position-absolute top-0 end-0 m-2">
+                            <span class="badge bg-danger">
+                                <i class="fas fa-fire me-1"></i>Trending
+                            </span>
+                        </div>
+                        <div class="position-absolute bottom-0 start-0 m-2">
+                            <span class="badge bg-dark">{{ movie.duration }} min</span>
+                        </div>
+                    </div>
+                    <div class="movie-card-body">
+                        <h5 class="movie-title">{{ movie.title }}</h5>
+                        <div class="movie-meta">
+                            <span class="me-2">{{ movie.release_year }}</span>
+                            <span class="me-2">•</span>
+                            <span class="me-2">{{ movie.genre }}</span>
+                            {% if movie.app_rating > 0 %}
+                            <span class="me-2">•</span>
+                            <span class="text-warning">
+                                <i class="fas fa-star"></i> {{ "%.1f"|format(movie.app_rating) }}
+                            </span>
+                            {% endif %}
+                        </div>
+                        <p class="movie-description">{{ movie.description }}</p>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <button class="btn btn-sm btn-outline-custom" 
+                                    onclick="event.stopPropagation(); addToWatchlist({{ movie.id }})">
+                                <i class="fas fa-plus me-1"></i>My List
+                            </button>
+                            <div class="text-muted small">
+                                <i class="fas fa-eye me-1"></i>{{ movie.view_count }} views
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Movies by Genre -->
+{% for genre, movies in movies_by_genre.items() %}
+{% if movies %}
+<section class="content-section">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-title mb-0">
+                <i class="fas fa-tags me-2"></i>{{ genre }} Movies
+            </h2>
+            <a href="{{ url_for('movies', genre=genre) }}" class="btn btn-outline-custom btn-sm">
+                View All <i class="fas fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <div class="row">
+            {% for movie in movies[:4] %}
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="movie-card" onclick="window.location.href='{{ url_for('movie_detail', movie_id=movie.id) }}'">
+                    <div class="position-relative">
+                        <img src="{{ movie.thumbnail or '/static/images/default-movie.jpg' }}" 
+                             alt="{{ movie.title }}" 
+                             class="card-img-top">
+                        <div class="position-absolute bottom-0 start-0 m-2">
+                            <span class="badge bg-dark">{{ movie.duration }} min</span>
+                        </div>
+                    </div>
+                    <div class="movie-card-body">
+                        <h5 class="movie-title">{{ movie.title }}</h5>
+                        <div class="movie-meta">
+                            <span class="me-2">{{ movie.release_year }}</span>
+                            <span class="me-2">•</span>
+                            <span class="me-2">{{ movie.genre }}</span>
+                            {% if movie.app_rating > 0 %}
+                            <span class="me-2">•</span>
+                            <span class="text-warning">
+                                <i class="fas fa-star"></i> {{ "%.1f"|format(movie.app_rating) }}
+                            </span>
+                            {% endif %}
+                        </div>
+                        <p class="movie-description">{{ movie.description }}</p>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <button class="btn btn-sm btn-outline-custom" 
+                                    onclick="event.stopPropagation(); addToWatchlist({{ movie.id }})">
+                                <i class="fas fa-plus me-1"></i>My List
+                            </button>
+                            <div class="text-muted small">
+                                <i class="fas fa-eye me-1"></i>{{ movie.view_count }} views
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endfor %}
+
+<!-- Call to Action Section -->
+{% if not current_user.is_authenticated %}
+<section class="content-section" style="background: var(--gradient-primary); margin-top: 4rem;">
+    <div class="container text-center py-5">
+        <h2 class="display-4 fw-bold mb-4">Ready to Start Your Journey?</h2>
+        <p class="lead mb-4">Join millions of viewers discovering the power of gospel entertainment.</p>
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="feature-item">
+                            <i class="fas fa-infinity fa-3x text-warning mb-3"></i>
+                            <h5>Unlimited Streaming</h5>
+                            <p class="text-light">Watch as many movies as you want, anytime, anywhere.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="feature-item">
+                            <i class="fas fa-hd-video fa-3x text-warning mb-3"></i>
+                            <h5>HD Quality</h5>
+                            <p class="text-light">Enjoy crystal clear video up to 4K resolution.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="feature-item">
+                            <i class="fas fa-mobile-alt fa-3x text-warning mb-3"></i>
+                            <h5>Any Device</h5>
+                            <p class="text-light">Stream on your phone, tablet, laptop, or TV.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <a href="{{ url_for('register') }}" class="btn btn-primary-custom btn-lg me-3">
+                        <i class="fas fa-play me-2"></i>Start Free Trial
+                    </a>
+                    <a href="{{ url_for('movies') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-film me-2"></i>Browse Movies
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-image .featured-preview {
+        position: relative;
+        display: inline-block;
+    }
+    
+    .play-overlay {
+        opacity: 0;
+        transition: all 0.3s ease;
+    }
+    
+    .featured-preview:hover .play-overlay {
+        opacity: 1;
+    }
+    
+    .featured-preview:hover img {
+        filter: brightness(0.7);
+    }
+    
+    .feature-item {
+        padding: 2rem 1rem;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+    }
+    
+    .feature-item:hover {
+        transform: translateY(-5px);
+        background: rgba(255, 255, 255, 0.15);
+    }
+    
+    .progress {
+        background: rgba(255, 255, 255, 0.2);
+    }
+    
+    @media (max-width: 768px) {
+        .hero-buttons .btn {
+            display: block;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+        
+        .hero-buttons .btn:last-child {
+            margin-bottom: 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-play hero video preview (if implemented)
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add any hero-specific JavaScript here
+        
+        // Lazy loading for movie images
+        const images = document.querySelectorAll('img[data-src]');
+        const imageObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const img = entry.target;
+                    img.src = img.dataset.src;
+                    img.classList.remove('lazy');
+                    imageObserver.unobserve(img);
+                }
+            });
+        });
+        
+        images.forEach(img => imageObserver.observe(img));
+    });
+</script>
+{% endblock %}

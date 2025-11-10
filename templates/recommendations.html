@@ -1,0 +1,653 @@
+{% extends "base.html" %}
+
+{% block title %}Recommendations - Gospel Movies{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="recommendations-header mb-4">
+        <h1 class="page-title">
+            <i class="fas fa-magic me-3"></i>Recommended for You
+        </h1>
+        <p class="page-subtitle">Discover gospel movies tailored to your taste</p>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-section" id="loadingSection">
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary mb-3" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <h5>Analyzing your preferences...</h5>
+            <p class="text-muted">Finding the perfect movies for you</p>
+        </div>
+    </div>
+
+    <!-- Recommendations Content -->
+    <div class="recommendations-content" id="recommendationsContent" style="display: none;">
+        
+        <!-- User Preferences Insight -->
+        <div class="preferences-insight mb-5" id="preferencesInsight">
+            <div class="insight-card">
+                <div class="insight-header">
+                    <h4><i class="fas fa-user-chart me-2"></i>Your Viewing Profile</h4>
+                </div>
+                <div class="insight-content" id="insightContent">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Personalized Recommendations -->
+        <div class="recommendations-section mb-5">
+            <div class="section-header">
+                <h3><i class="fas fa-heart me-2"></i>Recommended for You</h3>
+                <p class="text-muted">Based on your viewing history and preferences</p>
+            </div>
+            <div class="movies-grid" id="recommendedMovies">
+                <!-- Populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Trending Content -->
+        <div class="trending-section mb-5">
+            <div class="section-header">
+                <h3><i class="fas fa-fire me-2"></i>Trending Now</h3>
+                <p class="text-muted">Popular movies among our community</p>
+            </div>
+            
+            <div class="trending-tabs">
+                <ul class="nav nav-pills mb-4" id="trendingTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="most-viewed-tab" data-bs-toggle="pill" 
+                                data-bs-target="#most-viewed" type="button" role="tab">
+                            <i class="fas fa-eye me-1"></i>Most Viewed
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="popular-watchlist-tab" data-bs-toggle="pill" 
+                                data-bs-target="#popular-watchlist" type="button" role="tab">
+                            <i class="fas fa-bookmark me-1"></i>Popular in Watchlists
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="top-rated-tab" data-bs-toggle="pill" 
+                                data-bs-target="#top-rated" type="button" role="tab">
+                            <i class="fas fa-star me-1"></i>Top Rated
+                        </button>
+                    </li>
+                </ul>
+                
+                <div class="tab-content" id="trendingTabContent">
+                    <div class="tab-pane fade show active" id="most-viewed" role="tabpanel">
+                        <div class="trending-grid" id="mostViewedGrid">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="popular-watchlist" role="tabpanel">
+                        <div class="trending-grid" id="popularWatchlistGrid">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="top-rated" role="tabpanel">
+                        <div class="trending-grid" id="topRatedGrid">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Genre Exploration -->
+        <div class="genre-exploration mb-5">
+            <div class="section-header">
+                <h3><i class="fas fa-compass me-2"></i>Explore by Genre</h3>
+                <p class="text-muted">Discover new favorites in different categories</p>
+            </div>
+            
+            <div class="genre-cards">
+                <div class="row">
+                    <div class="col-lg-4 col-md-6 mb-3">
+                        <div class="genre-card" data-genre="Drama">
+                            <div class="genre-icon">
+                                <i class="fas fa-theater-masks"></i>
+                            </div>
+                            <div class="genre-info">
+                                <h5>Drama</h5>
+                                <p>Powerful stories of faith and redemption</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6 mb-3">
+                        <div class="genre-card" data-genre="Documentary">
+                            <div class="genre-icon">
+                                <i class="fas fa-video"></i>
+                            </div>
+                            <div class="genre-info">
+                                <h5>Documentary</h5>
+                                <p>Real stories of faith and inspiration</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6 mb-3">
+                        <div class="genre-card" data-genre="Family">
+                            <div class="genre-icon">
+                                <i class="fas fa-home"></i>
+                            </div>
+                            <div class="genre-info">
+                                <h5>Family</h5>
+                                <p>Wholesome entertainment for all ages</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6 mb-3">
+                        <div class="genre-card" data-genre="Biography">
+                            <div class="genre-icon">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="genre-info">
+                                <h5>Biography</h5>
+                                <p>Lives of faith leaders and heroes</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6 mb-3">
+                        <div class="genre-card" data-genre="Music">
+                            <div class="genre-icon">
+                                <i class="fas fa-music"></i>
+                            </div>
+                            <div class="genre-info">
+                                <h5>Music</h5>
+                                <p>Worship and gospel music stories</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6 mb-3">
+                        <div class="genre-card" data-genre="Historical">
+                            <div class="genre-icon">
+                                <i class="fas fa-landmark"></i>
+                            </div>
+                            <div class="genre-info">
+                                <h5>Historical</h5>
+                                <p>Biblical and Christian history</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-recommendations" id="emptyRecommendations" style="display: none;">
+            <div class="text-center py-5">
+                <i class="fas fa-film fa-4x text-muted mb-4"></i>
+                <h4>Start Watching to Get Recommendations</h4>
+                <p class="text-muted mb-4">Watch a few movies to help us understand your preferences and provide personalized recommendations.</p>
+                <a href="{{ url_for('movies') }}" class="btn btn-primary-custom">
+                    <i class="fas fa-search me-2"></i>Browse Movies
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .recommendations-header {
+        padding: 2rem 0;
+        text-align: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: var(--gradient-gold);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+        color: var(--text-secondary);
+        font-size: 1.1rem;
+    }
+
+    .insight-card {
+        background: var(--secondary-color);
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: var(--shadow-medium);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .insight-header h4 {
+        color: var(--text-primary);
+        margin-bottom: 1.5rem;
+    }
+
+    .preference-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .preference-item:last-child {
+        border-bottom: none;
+    }
+
+    .preference-label {
+        color: var(--text-primary);
+        font-weight: 500;
+    }
+
+    .preference-value {
+        color: var(--accent-color);
+        font-weight: 600;
+    }
+
+    .section-header {
+        margin-bottom: 2rem;
+    }
+
+    .section-header h3 {
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .movies-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .movie-card-rec {
+        background: var(--secondary-color);
+        border-radius: 12px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .movie-card-rec:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: var(--shadow-heavy);
+    }
+
+    .movie-poster-rec {
+        position: relative;
+        aspect-ratio: 2/3;
+        overflow: hidden;
+    }
+
+    .poster-image-rec {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: all 0.3s ease;
+    }
+
+    .movie-card-rec:hover .poster-image-rec {
+        transform: scale(1.05);
+    }
+
+    .movie-info-rec {
+        padding: 1rem;
+    }
+
+    .movie-title-rec {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+        line-height: 1.3;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .movie-meta-rec {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .movie-rating-rec {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        color: var(--warning-color);
+        font-size: 0.8rem;
+    }
+
+    .trending-tabs .nav-pills .nav-link {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: var(--text-secondary);
+        margin-right: 0.5rem;
+        border-radius: 20px;
+        padding: 0.5rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .trending-tabs .nav-pills .nav-link.active {
+        background: var(--accent-color);
+        border-color: var(--accent-color);
+        color: white;
+    }
+
+    .trending-tabs .nav-pills .nav-link:hover {
+        background: rgba(229, 9, 20, 0.2);
+        border-color: var(--accent-color);
+        color: var(--accent-color);
+    }
+
+    .trending-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 1rem;
+    }
+
+    .trending-item {
+        background: var(--secondary-color);
+        border-radius: 8px;
+        padding: 1rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        cursor: pointer;
+    }
+
+    .trending-item:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-medium);
+    }
+
+    .trending-item img {
+        width: 60px;
+        height: 90px;
+        object-fit: cover;
+        border-radius: 6px;
+        margin-bottom: 0.75rem;
+    }
+
+    .trending-item h6 {
+        color: var(--text-primary);
+        font-size: 0.85rem;
+        margin-bottom: 0.5rem;
+        line-height: 1.3;
+    }
+
+    .trending-stat {
+        color: var(--accent-color);
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .genre-cards {
+        margin-top: 1rem;
+    }
+
+    .genre-card {
+        background: var(--secondary-color);
+        border-radius: 12px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        height: 100%;
+    }
+
+    .genre-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-medium);
+        border-color: var(--accent-color);
+    }
+
+    .genre-icon {
+        width: 60px;
+        height: 60px;
+        background: var(--accent-color);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    .genre-info h5 {
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+        font-size: 1.1rem;
+    }
+
+    .genre-info p {
+        color: var(--text-secondary);
+        margin-bottom: 0;
+        font-size: 0.9rem;
+    }
+
+    .loading-section {
+        min-height: 60vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .empty-recommendations {
+        min-height: 50vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    @media (max-width: 768px) {
+        .page-title {
+            font-size: 2rem;
+        }
+
+        .movies-grid {
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .trending-grid {
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        }
+
+        .genre-card {
+            flex-direction: column;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .insight-card {
+            padding: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentUserId = {% if current_user.is_authenticated %}{{ current_user.id }}{% else %}null{% endif %};
+
+    document.addEventListener('DOMContentLoaded', function() {
+        if (currentUserId) {
+            loadRecommendations();
+            loadTrendingContent();
+        } else {
+            showEmptyState();
+        }
+
+        // Genre card click handlers
+        document.querySelectorAll('.genre-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const genre = this.dataset.genre;
+                window.location.href = `/movies?genre=${encodeURIComponent(genre)}`;
+            });
+        });
+    });
+
+    function loadRecommendations() {
+        fetch(`/api/recommendations/${currentUserId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.recommendations && data.recommendations.length > 0) {
+                    displayRecommendations(data.recommendations);
+                    displayUserPreferences(data.user_preferences);
+                    showRecommendationsContent();
+                } else {
+                    showEmptyState();
+                }
+            })
+            .catch(error => {
+                console.error('Error loading recommendations:', error);
+                showEmptyState();
+            });
+    }
+
+    function loadTrendingContent() {
+        fetch('/api/trending_content')
+            .then(response => response.json())
+            .then(data => {
+                displayTrendingMovies(data.trending_movies, 'mostViewedGrid');
+                displayTrendingMovies(data.popular_watchlist, 'popularWatchlistGrid', 'watchlist_count');
+                displayTrendingMovies(data.top_rated, 'topRatedGrid', 'app_rating');
+            })
+            .catch(error => {
+                console.error('Error loading trending content:', error);
+            });
+    }
+
+    function displayRecommendations(recommendations) {
+        const container = document.getElementById('recommendedMovies');
+        container.innerHTML = '';
+
+        recommendations.forEach(movie => {
+            const movieCard = createMovieCard(movie);
+            container.appendChild(movieCard);
+        });
+    }
+
+    function displayUserPreferences(preferences) {
+        if (!preferences) return;
+
+        const container = document.getElementById('insightContent');
+        let html = '<div class="row">';
+
+        // Favorite genres
+        if (preferences.genres && preferences.genres.length > 0) {
+            html += '<div class="col-md-6 mb-3">';
+            html += '<h6><i class="fas fa-heart me-2 text-danger"></i>Favorite Genres</h6>';
+            preferences.genres.forEach(([genre, count]) => {
+                const percentage = ((count / preferences.total_watched) * 100).toFixed(0);
+                html += `<div class="preference-item">
+                    <span class="preference-label">${genre}</span>
+                    <span class="preference-value">${percentage}%</span>
+                </div>`;
+            });
+            html += '</div>';
+        }
+
+        // Viewing stats
+        html += '<div class="col-md-6 mb-3">';
+        html += '<h6><i class="fas fa-chart-bar me-2 text-info"></i>Viewing Stats</h6>';
+        html += `<div class="preference-item">
+            <span class="preference-label">Movies Watched</span>
+            <span class="preference-value">${preferences.total_watched}</span>
+        </div>`;
+        if (preferences.avg_rating > 0) {
+            html += `<div class="preference-item">
+                <span class="preference-label">Avg Rating Preference</span>
+                <span class="preference-value">${preferences.avg_rating.toFixed(1)} ⭐</span>
+            </div>`;
+        }
+        html += `<div class="preference-item">
+            <span class="preference-label">Avg Duration Preference</span>
+            <span class="preference-value">${Math.round(preferences.avg_duration)} min</span>
+        </div>`;
+        html += '</div>';
+
+        html += '</div>';
+        container.innerHTML = html;
+    }
+
+    function displayTrendingMovies(movies, containerId, statKey = 'view_count') {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+
+        movies.forEach(movie => {
+            const trendingItem = document.createElement('div');
+            trendingItem.className = 'trending-item';
+            trendingItem.onclick = () => window.location.href = `/watch/${movie.id}`;
+
+            let statValue = '';
+            if (statKey === 'view_count') {
+                statValue = `${movie.view_count.toLocaleString()} views`;
+            } else if (statKey === 'watchlist_count') {
+                statValue = `${movie.watchlist_count} saves`;
+            } else if (statKey === 'app_rating') {
+                statValue = `${movie.app_rating} ⭐`;
+            }
+
+            trendingItem.innerHTML = `
+                <img src="${movie.thumbnail || '/static/images/default-movie.jpg'}" alt="${movie.title}">
+                <h6>${movie.title}</h6>
+                <div class="trending-stat">${statValue}</div>
+            `;
+
+            container.appendChild(trendingItem);
+        });
+    }
+
+    function createMovieCard(movie) {
+        const card = document.createElement('div');
+        card.className = 'movie-card-rec';
+        card.onclick = () => window.location.href = `/watch/${movie.id}`;
+
+        card.innerHTML = `
+            <div class="movie-poster-rec">
+                <img src="${movie.thumbnail || '/static/images/default-movie.jpg'}" 
+                     alt="${movie.title}" 
+                     class="poster-image-rec">
+            </div>
+            <div class="movie-info-rec">
+                <h6 class="movie-title-rec">${movie.title}</h6>
+                <div class="movie-meta-rec">${movie.release_year} • ${movie.genre}</div>
+                ${movie.app_rating > 0 ? `
+                <div class="movie-rating-rec">
+                    <i class="fas fa-star"></i>
+                    <span>${movie.app_rating.toFixed(1)}</span>
+                </div>
+                ` : ''}
+            </div>
+        `;
+
+        return card;
+    }
+
+    function showRecommendationsContent() {
+        document.getElementById('loadingSection').style.display = 'none';
+        document.getElementById('recommendationsContent').style.display = 'block';
+        document.getElementById('emptyRecommendations').style.display = 'none';
+    }
+
+    function showEmptyState() {
+        document.getElementById('loadingSection').style.display = 'none';
+        document.getElementById('recommendationsContent').style.display = 'none';
+        document.getElementById('emptyRecommendations').style.display = 'block';
+    }
+</script>
+{% endblock %}

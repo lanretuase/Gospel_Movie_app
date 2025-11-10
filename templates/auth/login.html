@@ -1,0 +1,435 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In - Gospel Movies{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center" style="min-height: 80vh;">
+        <div class="col-md-6 col-lg-5">
+            <div class="auth-card">
+                <div class="text-center mb-4">
+                    <h1 class="auth-title">Welcome Back</h1>
+                    <p class="auth-subtitle">Sign in to continue your gospel movie journey</p>
+                </div>
+
+                <form method="POST" id="loginForm">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username or Email</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0">
+                                <i class="fas fa-user text-muted"></i>
+                            </span>
+                            <input type="text" 
+                                   class="form-control border-start-0" 
+                                   id="username" 
+                                   name="username" 
+                                   placeholder="Enter your username or email"
+                                   required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0">
+                                <i class="fas fa-lock text-muted"></i>
+                            </span>
+                            <input type="password" 
+                                   class="form-control border-start-0" 
+                                   id="password" 
+                                   name="password" 
+                                   placeholder="Enter your password"
+                                   required>
+                            <button class="btn btn-outline-secondary" 
+                                    type="button" 
+                                    id="togglePassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <div class="form-check">
+                                <input class="form-check-input" 
+                                       type="checkbox" 
+                                       id="remember" 
+                                       name="remember">
+                                <label class="form-check-label" for="remember">
+                                    Remember me
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-6 text-end">
+                            <a href="#" class="auth-link">Forgot password?</a>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-custom w-100 mb-3">
+                        <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                        <span class="loading d-none"></span>
+                    </button>
+                </form>
+
+                <div class="divider">
+                    <span>or</span>
+                </div>
+
+                <div class="social-login">
+                    <button class="btn btn-social btn-google w-100 mb-2">
+                        <i class="fab fa-google me-2"></i>Continue with Google
+                    </button>
+                    <button class="btn btn-social btn-facebook w-100 mb-3">
+                        <i class="fab fa-facebook-f me-2"></i>Continue with Facebook
+                    </button>
+                </div>
+
+                <div class="text-center">
+                    <p class="mb-0">Don't have an account? 
+                        <a href="{{ url_for('register') }}" class="auth-link fw-bold">Sign up here</a>
+                    </p>
+                </div>
+
+                <!-- Demo Account Info -->
+                <div class="demo-info mt-4">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Demo Account:</strong><br>
+                        Username: <code>demo@gospelmovies.com</code><br>
+                        Password: <code>demo123</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-card {
+        background: var(--secondary-color);
+        border-radius: 16px;
+        padding: 3rem;
+        box-shadow: var(--shadow-heavy);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        margin-top: 2rem;
+    }
+
+    .auth-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: var(--gradient-gold);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+    }
+
+    .auth-subtitle {
+        color: var(--text-secondary);
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+    }
+
+    .form-label {
+        color: var(--text-primary);
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        color: var(--text-primary);
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.1);
+        color: var(--text-primary);
+    }
+
+    .form-control::placeholder {
+        color: var(--text-muted);
+    }
+
+    .input-group-text {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: var(--text-muted);
+    }
+
+    .form-check-input {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .form-check-input:checked {
+        background: var(--accent-color);
+        border-color: var(--accent-color);
+    }
+
+    .form-check-label {
+        color: var(--text-secondary);
+    }
+
+    .auth-link {
+        color: var(--accent-color);
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+    .auth-link:hover {
+        color: #b8070f;
+        text-decoration: underline;
+    }
+
+    .divider {
+        position: relative;
+        text-align: center;
+        margin: 2rem 0;
+    }
+
+    .divider::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .divider span {
+        background: var(--secondary-color);
+        color: var(--text-muted);
+        padding: 0 1rem;
+        font-size: 0.9rem;
+    }
+
+    .btn-social {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: var(--text-primary);
+        font-weight: 500;
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-social:hover {
+        background: rgba(255, 255, 255, 0.15);
+        color: var(--text-primary);
+        transform: translateY(-1px);
+    }
+
+    .btn-google:hover {
+        background: rgba(219, 68, 55, 0.1);
+        border-color: #db4437;
+    }
+
+    .btn-facebook:hover {
+        background: rgba(66, 103, 178, 0.1);
+        border-color: #4267B2;
+    }
+
+    .demo-info {
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 1.5rem;
+    }
+
+    .demo-info .alert {
+        background: rgba(13, 202, 240, 0.1);
+        border: 1px solid rgba(13, 202, 240, 0.2);
+        color: #0dcaf0;
+        border-radius: 8px;
+    }
+
+    .demo-info code {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text-primary);
+        padding: 0.2rem 0.4rem;
+        border-radius: 4px;
+        font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+        .auth-card {
+            padding: 2rem 1.5rem;
+            margin: 1rem;
+        }
+
+        .auth-title {
+            font-size: 2rem;
+        }
+    }
+
+    /* Loading animation */
+    .btn:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+
+    /* Form validation styles */
+    .form-control.is-invalid {
+        border-color: var(--accent-color);
+        background: rgba(229, 9, 20, 0.1);
+    }
+
+    .form-control.is-valid {
+        border-color: var(--success-color);
+        background: rgba(70, 211, 105, 0.1);
+    }
+
+    .invalid-feedback {
+        color: var(--accent-color);
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+
+    .valid-feedback {
+        color: var(--success-color);
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('loginForm');
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const loading = submitBtn.querySelector('.loading');
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('password');
+
+        // Password visibility toggle
+        togglePassword.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            
+            const icon = this.querySelector('i');
+            icon.classList.toggle('fa-eye');
+            icon.classList.toggle('fa-eye-slash');
+        });
+
+        // Form submission
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Show loading state
+            submitBtn.disabled = true;
+            loading.classList.remove('d-none');
+            
+            // Simulate API call (replace with actual login logic)
+            const formData = new FormData(form);
+            
+            fetch(form.action || window.location.pathname, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (response.redirected) {
+                    window.location.href = response.url;
+                } else {
+                    return response.text();
+                }
+            })
+            .then(html => {
+                if (html) {
+                    // If we get HTML back, there was an error
+                    document.open();
+                    document.write(html);
+                    document.close();
+                }
+            })
+            .catch(error => {
+                console.error('Login error:', error);
+                showNotification('Login failed. Please try again.', 'error');
+            })
+            .finally(() => {
+                // Hide loading state
+                submitBtn.disabled = false;
+                loading.classList.add('d-none');
+            });
+        });
+
+        // Real-time validation
+        const inputs = form.querySelectorAll('input[required]');
+        inputs.forEach(input => {
+            input.addEventListener('blur', validateInput);
+            input.addEventListener('input', clearValidation);
+        });
+
+        function validateInput(e) {
+            const input = e.target;
+            const value = input.value.trim();
+            
+            if (!value) {
+                showInputError(input, 'This field is required');
+            } else if (input.type === 'email' && !isValidEmail(value)) {
+                showInputError(input, 'Please enter a valid email address');
+            } else {
+                showInputSuccess(input);
+            }
+        }
+
+        function clearValidation(e) {
+            const input = e.target;
+            input.classList.remove('is-invalid', 'is-valid');
+            const feedback = input.parentNode.parentNode.querySelector('.invalid-feedback, .valid-feedback');
+            if (feedback) {
+                feedback.remove();
+            }
+        }
+
+        function showInputError(input, message) {
+            input.classList.remove('is-valid');
+            input.classList.add('is-invalid');
+            
+            let feedback = input.parentNode.parentNode.querySelector('.invalid-feedback');
+            if (!feedback) {
+                feedback = document.createElement('div');
+                feedback.className = 'invalid-feedback';
+                input.parentNode.parentNode.appendChild(feedback);
+            }
+            feedback.textContent = message;
+        }
+
+        function showInputSuccess(input) {
+            input.classList.remove('is-invalid');
+            input.classList.add('is-valid');
+            
+            const feedback = input.parentNode.parentNode.querySelector('.invalid-feedback');
+            if (feedback) {
+                feedback.remove();
+            }
+        }
+
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        // Auto-focus first input
+        const firstInput = form.querySelector('input');
+        if (firstInput) {
+            firstInput.focus();
+        }
+
+        // Social login buttons (placeholder functionality)
+        document.querySelectorAll('.btn-social').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const provider = this.textContent.includes('Google') ? 'Google' : 'Facebook';
+                showNotification(`${provider} login coming soon!`, 'info');
+            });
+        });
+    });
+</script>
+{% endblock %}

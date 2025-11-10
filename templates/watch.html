@@ -1,0 +1,969 @@
+{% extends "base.html" %}
+
+{% block title %}{{ movie.title }} - Gospel Movies{% endblock %}
+
+{% block content %}
+<div class="watch-container">
+    <!-- Video Player Section -->
+    <div class="video-section">
+        <div class="video-player-wrapper">
+            <div class="video-player" id="videoPlayer">
+                <!-- Advanced Video Player -->
+                <div class="video-player-container" id="videoPlayerContainer">
+                    <video 
+                        id="mainVideo"
+                        class="video-element"
+                        preload="metadata"
+                        poster="{{ movie.thumbnail or '/static/images/default-movie.jpg' }}"
+                        data-movie-id="{{ movie.id }}"
+                        crossorigin="anonymous">
+                        <p>Your browser doesn't support HTML5 video streaming.</p>
+                    </video>
+                    
+                    <!-- Custom Video Controls -->
+                    <div class="custom-controls" id="customControls">
+                        <div class="controls-bottom">
+                            <!-- Progress Bar -->
+                            <div class="progress-container">
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-buffered" id="bufferedBar"></div>
+                                    <div class="progress-bar-played" id="progressBar"></div>
+                                    <div class="progress-handle" id="progressHandle"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Control Buttons -->
+                            <div class="controls-row">
+                                <div class="controls-left">
+                                    <button class="control-btn" id="playPauseBtn">
+                                        <i class="fas fa-play"></i>
+                                    </button>
+                                    <button class="control-btn" id="muteBtn">
+                                        <i class="fas fa-volume-up"></i>
+                                    </button>
+                                    <div class="volume-container">
+                                        <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="100">
+                                    </div>
+                                    <div class="time-display">
+                                        <span id="currentTime">0:00</span> / <span id="duration">0:00</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="controls-right">
+                                    <div class="quality-selector-container">
+                                        <button class="control-btn" id="qualityBtn">
+                                            <i class="fas fa-cog"></i>
+                                        </button>
+                                        <div class="quality-menu" id="qualityMenu">
+                                            {% for quality in movie.get_available_qualities() %}
+                                            <div class="quality-option" data-quality="{{ quality }}">{{ quality.upper() }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    <button class="control-btn" id="pipBtn">
+                                        <i class="fas fa-external-link-alt"></i>
+                                    </button>
+                                    <button class="control-btn" id="fullscreenBtn">
+                                        <i class="fas fa-expand"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Loading Overlay -->
+                    <div class="loading-overlay" id="loadingOverlay">
+                        <div class="loading-spinner">
+                            <div class="spinner"></div>
+                            <p>Loading video...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Error Overlay -->
+                    <div class="error-overlay" id="errorOverlay" style="display: none;">
+                        <div class="error-content">
+                            <i class="fas fa-exclamation-triangle fa-3x mb-3"></i>
+                            <h4>Video Error</h4>
+                            <p id="errorMessage">Unable to load video. Please try again.</p>
+                            <button class="btn btn-primary-custom" onclick="retryVideo()">
+                                <i class="fas fa-redo me-2"></i>Retry
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Demo Overlay for movies without video files -->
+                    <div class="demo-overlay" id="demoOverlay">
+                        <div class="demo-content">
+                            <i class="fas fa-play-circle fa-4x text-primary mb-3"></i>
+                            <h4>{{ movie.title }}</h4>
+                            <p class="text-muted mb-4">Experience our demo video player with sample content</p>
+                            <button class="btn btn-primary-custom btn-lg" onclick="loadDemoVideo()">
+                                <i class="fas fa-play me-2"></i>Watch Demo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Video Controls Overlay -->
+                <div class="video-controls-overlay" id="videoControls">
+                    <div class="controls-top">
+                        <button class="btn btn-link text-white" onclick="goBack()">
+                            <i class="fas fa-arrow-left fa-lg"></i>
+                        </button>
+                        <div class="video-title">
+                            <h5 class="mb-0">{{ movie.title }}</h5>
+                            <small class="text-light">{{ movie.release_year }} • {{ movie.duration }} min</small>
+                        </div>
+                        <div class="video-actions">
+                            <button class="btn btn-link text-white" onclick="toggleFullscreen()">
+                                <i class="fas fa-expand fa-lg"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading Spinner -->
+                <div class="video-loading" id="videoLoading">
+                    <div class="spinner-border text-light" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quality Selector -->
+            <div class="quality-selector">
+                <label for="qualitySelect" class="form-label">
+                    <i class="fas fa-cog me-2"></i>Quality
+                </label>
+                <select class="form-select form-select-sm" id="qualitySelect">
+                    {% for quality in movie.get_available_qualities() %}
+                    <option value="{{ quality }}" 
+                            {% if quality == current_user.preferred_quality or (not current_user.preferred_quality and quality == '720p') %}selected{% endif %}>
+                        {{ quality.upper() }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Movie Information Section -->
+    <div class="movie-info-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <!-- Main Movie Info -->
+                    <div class="movie-details">
+                        <div class="movie-header">
+                            <h1 class="movie-title">{{ movie.title }}</h1>
+                            <div class="movie-meta">
+                                <span class="year">{{ movie.release_year }}</span>
+                                <span class="separator">•</span>
+                                <span class="duration">{{ movie.duration }} min</span>
+                                <span class="separator">•</span>
+                                <span class="genre">{{ movie.genre }}</span>
+                                {% if movie.app_rating > 0 %}
+                                <span class="separator">•</span>
+                                <div class="rating">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <span>{{ "%.1f"|format(movie.app_rating) }}/5</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="movie-description">
+                            <p>{{ movie.description }}</p>
+                        </div>
+
+                        <div class="movie-actions">
+                            <button class="btn btn-primary-custom me-2" onclick="addToWatchlist({{ movie.id }})">
+                                <i class="fas fa-plus me-2"></i>Add to My List
+                            </button>
+                            <button class="btn btn-outline-light me-2" onclick="shareMovie()">
+                                <i class="fas fa-share me-2"></i>Share
+                            </button>
+                            <button class="btn btn-outline-light" onclick="downloadMovie()">
+                                <i class="fas fa-download me-2"></i>Download
+                            </button>
+                        </div>
+
+                        <!-- Cast and Crew -->
+                        {% if movie.director or movie.get_cast_list() %}
+                        <div class="cast-crew mt-4">
+                            <h5>Cast & Crew</h5>
+                            <div class="row">
+                                {% if movie.director %}
+                                <div class="col-md-6 mb-3">
+                                    <strong>Director:</strong> {{ movie.director }}
+                                </div>
+                                {% endif %}
+                                {% if movie.get_cast_list() %}
+                                <div class="col-md-6 mb-3">
+                                    <strong>Cast:</strong> 
+                                    {{ movie.get_cast_list()[:3]|join(', ') }}
+                                    {% if movie.get_cast_list()|length > 3 %}...{% endif %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- User Rating Section -->
+                        <div class="user-rating mt-4">
+                            <h5>Rate This Movie</h5>
+                            <div class="star-rating" data-movie-id="{{ movie.id }}">
+                                {% for i in range(1, 6) %}
+                                <i class="fas fa-star star" data-rating="{{ i }}"></i>
+                                {% endfor %}
+                            </div>
+                            <p class="rating-text mt-2">Click to rate this movie</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <!-- Movie Stats -->
+                    <div class="movie-stats-card">
+                        <h5>Movie Statistics</h5>
+                        <div class="stat-item">
+                            <i class="fas fa-eye text-primary"></i>
+                            <span>{{ movie.view_count }} views</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-calendar text-info"></i>
+                            <span>Released {{ movie.release_year }}</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-clock text-warning"></i>
+                            <span>{{ movie.duration }} minutes</span>
+                        </div>
+                        {% if movie.subscription_required != 'free' %}
+                        <div class="stat-item">
+                            <i class="fas fa-crown text-gold"></i>
+                            <span>{{ movie.subscription_required.title() }} Plan Required</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Related Movies -->
+                    <div class="related-movies mt-4">
+                        <h5>You Might Also Like</h5>
+                        <div class="related-movies-list">
+                            <!-- This would be populated with related movies -->
+                            <div class="related-movie-item">
+                                <img src="/static/images/default-movie.jpg" alt="Related Movie" class="related-poster">
+                                <div class="related-info">
+                                    <h6>Similar Gospel Movie</h6>
+                                    <p class="text-muted">2023 • Drama</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Download Options -->
+                    {% if current_user.is_authenticated and current_user.subscription_tier in ['basic', 'premium', 'family'] %}
+                    <div class="download-options mt-4">
+                        <h5>Download Options</h5>
+                        <div class="download-list">
+                            {% for quality in movie.get_available_qualities() %}
+                            <div class="download-item">
+                                <span class="quality-label">{{ quality.upper() }}</span>
+                                <span class="file-size">
+                                    {% if quality == '480p' %}~800MB
+                                    {% elif quality == '720p' %}~1.5GB
+                                    {% elif quality == '1080p' %}~3GB
+                                    {% elif quality == '4k' %}~8GB
+                                    {% endif %}
+                                </span>
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .watch-container {
+        background: var(--primary-color);
+        min-height: 100vh;
+    }
+
+    .video-section {
+        background: #000;
+        position: relative;
+    }
+
+    .video-player-wrapper {
+        position: relative;
+        width: 100%;
+        max-height: 80vh;
+        background: #000;
+    }
+
+    .video-player {
+        position: relative;
+        width: 100%;
+        height: 0;
+        padding-bottom: 56.25%; /* 16:9 aspect ratio */
+        background: #000;
+    }
+
+    .video-element {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .demo-player {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #000;
+    }
+
+    .demo-content {
+        position: relative;
+        width: 100%;
+        height: 100%;
+    }
+
+    .demo-poster {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: brightness(0.3);
+    }
+
+    .demo-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: white;
+    }
+
+    .demo-play-button {
+        margin-bottom: 2rem;
+        opacity: 0.8;
+        transition: all 0.3s ease;
+    }
+
+    .demo-play-button:hover {
+        opacity: 1;
+        transform: scale(1.1);
+    }
+
+    .demo-message h4 {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+    }
+
+    .demo-message p {
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+        opacity: 0.9;
+    }
+
+    .video-controls-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, transparent 100%);
+        padding: 1rem;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 10;
+    }
+
+    .video-player:hover .video-controls-overlay {
+        opacity: 1;
+    }
+
+    .controls-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .video-title h5 {
+        color: white;
+        margin-bottom: 0.25rem;
+    }
+
+    .video-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .video-loading {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 20;
+    }
+
+    .quality-selector {
+        position: absolute;
+        bottom: 1rem;
+        right: 1rem;
+        background: rgba(0, 0, 0, 0.8);
+        padding: 0.75rem;
+        border-radius: 8px;
+        min-width: 150px;
+    }
+
+    .quality-selector .form-label {
+        color: white;
+        font-size: 0.875rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .quality-selector .form-select {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        font-size: 0.875rem;
+    }
+
+    .quality-selector .form-select:focus {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: var(--accent-color);
+        color: white;
+    }
+
+    .movie-info-section {
+        padding: 3rem 0;
+    }
+
+    .movie-details {
+        background: var(--secondary-color);
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: var(--shadow-medium);
+    }
+
+    .movie-header {
+        margin-bottom: 2rem;
+    }
+
+    .movie-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: var(--gradient-gold);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1rem;
+    }
+
+    .movie-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        color: var(--text-secondary);
+        font-size: 1.1rem;
+    }
+
+    .separator {
+        color: var(--text-muted);
+    }
+
+    .rating {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .movie-description {
+        margin-bottom: 2rem;
+    }
+
+    .movie-description p {
+        font-size: 1.1rem;
+        line-height: 1.6;
+        color: var(--text-secondary);
+    }
+
+    .movie-actions {
+        margin-bottom: 2rem;
+    }
+
+    .cast-crew {
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 1.5rem;
+    }
+
+    .cast-crew h5 {
+        color: var(--text-primary);
+        margin-bottom: 1rem;
+    }
+
+    .user-rating {
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 1.5rem;
+    }
+
+    .star-rating {
+        display: flex;
+        gap: 0.25rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .star-rating .star {
+        font-size: 1.5rem;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: color 0.2s ease;
+    }
+
+    .star-rating .star:hover,
+    .star-rating .star.active {
+        color: var(--warning-color);
+    }
+
+    .rating-text {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+    }
+
+    .movie-stats-card {
+        background: var(--secondary-color);
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-medium);
+    }
+
+    .movie-stats-card h5 {
+        color: var(--text-primary);
+        margin-bottom: 1.5rem;
+    }
+
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        color: var(--text-secondary);
+    }
+
+    .stat-item i {
+        width: 20px;
+        text-align: center;
+    }
+
+    .related-movies {
+        background: var(--secondary-color);
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-medium);
+    }
+
+    .related-movies h5 {
+        color: var(--text-primary);
+        margin-bottom: 1.5rem;
+    }
+
+    .related-movie-item {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        padding: 0.75rem;
+        border-radius: 8px;
+        transition: background 0.3s ease;
+        cursor: pointer;
+    }
+
+    .related-movie-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .related-poster {
+        width: 60px;
+        height: 90px;
+        object-fit: cover;
+        border-radius: 6px;
+    }
+
+    .related-info h6 {
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+        font-size: 0.9rem;
+    }
+
+    .related-info p {
+        margin-bottom: 0;
+        font-size: 0.8rem;
+    }
+
+    .download-options {
+        background: var(--secondary-color);
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-medium);
+    }
+
+    .download-options h5 {
+        color: var(--text-primary);
+        margin-bottom: 1.5rem;
+    }
+
+    .download-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.75rem;
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .quality-label {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .file-size {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+    }
+
+    .text-gold {
+        color: var(--gold-color);
+    }
+
+    @media (max-width: 768px) {
+        .movie-title {
+            font-size: 2rem;
+        }
+
+        .movie-meta {
+            font-size: 1rem;
+        }
+
+        .movie-details {
+            padding: 1.5rem;
+        }
+
+        .quality-selector {
+            bottom: 0.5rem;
+            right: 0.5rem;
+            min-width: 120px;
+        }
+
+        .video-controls-overlay {
+            padding: 0.5rem;
+        }
+
+        .controls-top {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+    }
+
+    /* Fullscreen styles */
+    .video-player:-webkit-full-screen {
+        width: 100%;
+        height: 100%;
+    }
+
+    .video-player:-moz-full-screen {
+        width: 100%;
+        height: 100%;
+    }
+
+    .video-player:fullscreen {
+        width: 100%;
+        height: 100%;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const video = document.getElementById('mainVideo');
+        const videoPlayer = document.getElementById('videoPlayer');
+        const videoLoading = document.getElementById('videoLoading');
+        const qualitySelect = document.getElementById('qualitySelect');
+        const starRating = document.querySelector('.star-rating');
+
+        // Video event listeners
+        if (video) {
+            video.addEventListener('loadstart', function() {
+                videoLoading.style.display = 'block';
+            });
+
+            video.addEventListener('loadeddata', function() {
+                videoLoading.style.display = 'none';
+            });
+
+            video.addEventListener('timeupdate', function() {
+                // Track viewing progress
+                const progress = (video.currentTime / video.duration) * 100;
+                // Save progress to server
+                saveViewingProgress({{ movie.id }}, progress);
+            });
+
+            video.addEventListener('ended', function() {
+                // Mark as completed
+                markMovieCompleted({{ movie.id }});
+            });
+        }
+
+        // Quality selector
+        if (qualitySelect) {
+            qualitySelect.addEventListener('change', function() {
+                const selectedQuality = this.value;
+                // Switch video quality
+                switchVideoQuality(selectedQuality);
+                // Save user preference
+                saveQualityPreference(selectedQuality);
+            });
+        }
+
+        // Star rating system
+        if (starRating) {
+            const stars = starRating.querySelectorAll('.star');
+            let currentRating = 0;
+
+            stars.forEach((star, index) => {
+                star.addEventListener('mouseenter', function() {
+                    highlightStars(index + 1);
+                });
+
+                star.addEventListener('mouseleave', function() {
+                    highlightStars(currentRating);
+                });
+
+                star.addEventListener('click', function() {
+                    currentRating = index + 1;
+                    submitRating({{ movie.id }}, currentRating);
+                    highlightStars(currentRating);
+                    updateRatingText(currentRating);
+                });
+            });
+
+            function highlightStars(rating) {
+                stars.forEach((star, index) => {
+                    if (index < rating) {
+                        star.classList.add('active');
+                    } else {
+                        star.classList.remove('active');
+                    }
+                });
+            }
+
+            function updateRatingText(rating) {
+                const ratingText = document.querySelector('.rating-text');
+                const ratingTexts = [
+                    'Poor',
+                    'Fair', 
+                    'Good',
+                    'Very Good',
+                    'Excellent'
+                ];
+                ratingText.textContent = `You rated this movie: ${ratingTexts[rating - 1]}`;
+            }
+        }
+    });
+
+    // Demo play simulation
+    function simulatePlay() {
+        const demoPlayer = document.querySelector('.demo-player');
+        const demoMessage = document.querySelector('.demo-message');
+        
+        demoMessage.innerHTML = `
+            <h4>Playing Trailer...</h4>
+            <p>This is a demonstration of the video player interface.</p>
+            <div class="progress mt-3" style="height: 6px;">
+                <div class="progress-bar bg-danger" style="width: 0%; transition: width 30s linear;"></div>
+            </div>
+            <p class="mt-2"><small>Simulated playback - Full version coming soon!</small></p>
+        `;
+        
+        // Simulate progress
+        setTimeout(() => {
+            const progressBar = document.querySelector('.progress-bar');
+            progressBar.style.width = '100%';
+        }, 100);
+    }
+
+    // Navigation functions
+    function goBack() {
+        if (document.referrer) {
+            window.history.back();
+        } else {
+            window.location.href = '{{ url_for("movies") }}';
+        }
+    }
+
+    function toggleFullscreen() {
+        const videoPlayer = document.getElementById('videoPlayer');
+        
+        if (!document.fullscreenElement) {
+            videoPlayer.requestFullscreen().catch(err => {
+                console.log('Error attempting to enable fullscreen:', err);
+            });
+        } else {
+            document.exitFullscreen();
+        }
+    }
+
+    // Movie interaction functions
+    function shareMovie() {
+        if (navigator.share) {
+            navigator.share({
+                title: '{{ movie.title }}',
+                text: 'Check out this amazing gospel movie!',
+                url: window.location.href
+            });
+        } else {
+            // Fallback: copy to clipboard
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                showNotification('Movie link copied to clipboard!', 'success');
+            });
+        }
+    }
+
+    function downloadMovie() {
+        {% if current_user.is_authenticated and current_user.subscription_tier in ['basic', 'premium', 'family'] %}
+        showNotification('Download started! Check your downloads folder.', 'success');
+        // Implement actual download logic
+        {% else %}
+        showNotification('Download feature requires a subscription. Please upgrade your plan.', 'warning');
+        {% endif %}
+    }
+
+    // API functions
+    function saveViewingProgress(movieId, progress) {
+        // Throttle progress updates
+        if (window.lastProgressUpdate && Date.now() - window.lastProgressUpdate < 10000) {
+            return;
+        }
+        window.lastProgressUpdate = Date.now();
+
+        fetch('/api/save_progress', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                movie_id: movieId,
+                progress: progress
+            })
+        }).catch(error => console.log('Progress save error:', error));
+    }
+
+    function markMovieCompleted(movieId) {
+        fetch('/api/mark_completed', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                movie_id: movieId
+            })
+        }).then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                showNotification('Movie marked as completed!', 'success');
+            }
+        }).catch(error => console.log('Completion save error:', error));
+    }
+
+    function submitRating(movieId, rating) {
+        fetch('/api/rate_movie', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                movie_id: movieId,
+                rating: rating
+            })
+        }).then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                showNotification('Thank you for rating this movie!', 'success');
+            }
+        }).catch(error => console.log('Rating save error:', error));
+    }
+
+    function switchVideoQuality(quality) {
+        const video = document.getElementById('mainVideo');
+        if (video) {
+            const currentTime = video.currentTime;
+            // In a real implementation, you would switch the video source
+            // video.src = getVideoUrlForQuality(quality);
+            // video.currentTime = currentTime;
+            showNotification(`Quality switched to ${quality.toUpperCase()}`, 'info');
+        }
+    }
+
+    function saveQualityPreference(quality) {
+        fetch('/api/save_quality_preference', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                preferred_quality: quality
+            })
+        }).catch(error => console.log('Quality preference save error:', error));
+    }
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        const video = document.getElementById('mainVideo');
+        if (!video) return;
+
+        switch(e.code) {
+            case 'Space':
+                e.preventDefault();
+                if (video.paused) {
+                    video.play();
+                } else {
+                    video.pause();
+                }
+                break;
+            case 'ArrowLeft':
+                e.preventDefault();
+                video.currentTime -= 10;
+                break;
+            case 'ArrowRight':
+                e.preventDefault();
+                video.currentTime += 10;
+                break;
+            case 'KeyF':
+                e.preventDefault();
+                toggleFullscreen();
+                break;
+        }
+    });
+</script>
+{% endblock %}

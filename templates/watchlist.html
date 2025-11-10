@@ -1,0 +1,589 @@
+{% extends "base.html" %}
+
+{% block title %}My Watchlist - Gospel Movies{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="watchlist-header mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="page-title">
+                    <i class="fas fa-bookmark me-3"></i>My Watchlist
+                </h1>
+                <p class="page-subtitle">Movies you've saved to watch later</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <div class="watchlist-stats">
+                    <span class="stat-number">{{ watchlist.total }}</span>
+                    <span class="stat-label">Movies Saved</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if watchlist.items %}
+    <!-- Watchlist Grid -->
+    <div class="row" id="watchlistContainer">
+        {% for watchlist_item, movie in watchlist.items %}
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 mb-4" data-movie-id="{{ movie.id }}">
+            <div class="movie-card">
+                <div class="movie-poster">
+                    <img src="{{ movie.thumbnail or '/static/images/default-movie.jpg' }}" 
+                         alt="{{ movie.title }}" 
+                         class="poster-image"
+                         loading="lazy">
+                    
+                    <!-- Overlay -->
+                    <div class="movie-overlay">
+                        <div class="overlay-content">
+                            <button class="btn btn-primary-custom btn-sm play-btn" 
+                                    onclick="window.location.href='{{ url_for('watch_movie', movie_id=movie.id) }}'">
+                                <i class="fas fa-play me-1"></i>Play
+                            </button>
+                            <button class="btn btn-outline-light btn-sm remove-btn" 
+                                    onclick="removeFromWatchlist({{ movie.id }})">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Badges -->
+                    <div class="movie-badges">
+                        {% if movie.is_featured %}
+                        <span class="badge badge-featured">
+                            <i class="fas fa-star"></i>
+                        </span>
+                        {% endif %}
+                        {% if movie.is_trending %}
+                        <span class="badge badge-trending">
+                            <i class="fas fa-fire"></i>
+                        </span>
+                        {% endif %}
+                        <span class="badge badge-duration">{{ movie.duration }}m</span>
+                    </div>
+
+                    <!-- Quality Badge -->
+                    <div class="quality-badge">
+                        {% set qualities = movie.get_available_qualities() %}
+                        {% if '4k' in qualities %}
+                        <span class="quality-4k">4K</span>
+                        {% elif '1080p' in qualities %}
+                        <span class="quality-hd">HD</span>
+                        {% else %}
+                        <span class="quality-sd">SD</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Added Date -->
+                    <div class="added-date">
+                        <span class="badge bg-dark">
+                            Added {{ watchlist_item.added_at.strftime('%b %d') }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="movie-info">
+                    <h5 class="movie-title">{{ movie.title }}</h5>
+                    <div class="movie-meta">
+                        <span class="year">{{ movie.release_year }}</span>
+                        <span class="separator">•</span>
+                        <span class="genre">{{ movie.genre }}</span>
+                        {% if movie.app_rating > 0 %}
+                        <span class="separator">•</span>
+                        <span class="rating">
+                            <i class="fas fa-star text-warning"></i>
+                            {{ "%.1f"|format(movie.app_rating) }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    <p class="movie-description">{{ movie.description[:80] }}{% if movie.description|length > 80 %}...{% endif %}</p>
+                    
+                    <div class="movie-actions">
+                        <button class="btn btn-sm btn-primary-custom" 
+                                onclick="window.location.href='{{ url_for('watch_movie', movie_id=movie.id) }}'">
+                            <i class="fas fa-play me-1"></i>Watch Now
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" 
+                                onclick="removeFromWatchlist({{ movie.id }})">
+                            <i class="fas fa-trash me-1"></i>Remove
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if watchlist.pages > 1 %}
+    <div class="pagination-wrapper">
+        <nav aria-label="Watchlist pagination">
+            <ul class="pagination justify-content-center">
+                {% if watchlist.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('watchlist', page=watchlist.prev_num) }}">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                </li>
+                {% endif %}
+
+                {% for page_num in watchlist.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num != watchlist.page %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('watchlist', page=page_num) }}">{{ page_num }}</a>
+                        </li>
+                        {% else %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% endif %}
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if watchlist.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('watchlist', page=watchlist.next_num) }}">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        
+        <div class="pagination-info text-center mt-3">
+            <span class="text-muted">
+                Showing {{ watchlist.per_page * (watchlist.page - 1) + 1 }} - 
+                {{ watchlist.per_page * watchlist.page if watchlist.page < watchlist.pages else watchlist.total }} 
+                of {{ watchlist.total }} movies
+            </span>
+        </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- Empty Watchlist -->
+    <div class="empty-watchlist">
+        <div class="text-center py-5">
+            <i class="fas fa-bookmark fa-4x text-muted mb-4"></i>
+            <h3>Your watchlist is empty</h3>
+            <p class="text-muted mb-4">Start adding movies you want to watch later.</p>
+            <a href="{{ url_for('movies') }}" class="btn btn-primary-custom">
+                <i class="fas fa-search me-2"></i>Browse Movies
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Quick Actions -->
+    <div class="quick-actions mt-4">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-random fa-2x text-primary"></i>
+                    </div>
+                    <div class="action-content">
+                        <h5>Surprise Me</h5>
+                        <p class="text-muted">Pick a random movie from your watchlist</p>
+                        <button class="btn btn-outline-primary btn-sm" onclick="playRandomMovie()">
+                            <i class="fas fa-random me-1"></i>Random Pick
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-share fa-2x text-success"></i>
+                    </div>
+                    <div class="action-content">
+                        <h5>Share Watchlist</h5>
+                        <p class="text-muted">Share your watchlist with friends</p>
+                        <button class="btn btn-outline-success btn-sm" onclick="shareWatchlist()">
+                            <i class="fas fa-share me-1"></i>Share List
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .watchlist-header {
+        padding: 2rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: var(--gradient-gold);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+        color: var(--text-secondary);
+        font-size: 1.1rem;
+    }
+
+    .watchlist-stats {
+        text-align: center;
+    }
+
+    .stat-number {
+        display: block;
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--accent-color);
+    }
+
+    .stat-label {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+    }
+
+    .movie-card {
+        background: var(--secondary-color);
+        border-radius: 12px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .movie-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: var(--shadow-heavy);
+    }
+
+    .movie-poster {
+        position: relative;
+        aspect-ratio: 2/3;
+        overflow: hidden;
+    }
+
+    .poster-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: all 0.3s ease;
+    }
+
+    .movie-card:hover .poster-image {
+        transform: scale(1.05);
+    }
+
+    .movie-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: all 0.3s ease;
+    }
+
+    .movie-card:hover .movie-overlay {
+        opacity: 1;
+    }
+
+    .overlay-content {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .play-btn, .remove-btn {
+        border-radius: 50%;
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+    }
+
+    .movie-badges {
+        position: absolute;
+        top: 0.75rem;
+        left: 0.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .badge {
+        padding: 0.25rem 0.5rem;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+
+    .badge-featured {
+        background: var(--warning-color);
+        color: var(--primary-color);
+    }
+
+    .badge-trending {
+        background: var(--accent-color);
+        color: white;
+    }
+
+    .badge-duration {
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+    }
+
+    .quality-badge {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+    }
+
+    .quality-4k, .quality-hd, .quality-sd {
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        font-weight: 700;
+    }
+
+    .quality-4k {
+        background: var(--success-color);
+        color: white;
+    }
+
+    .quality-hd {
+        background: #17a2b8;
+        color: white;
+    }
+
+    .quality-sd {
+        background: var(--text-muted);
+        color: white;
+    }
+
+    .added-date {
+        position: absolute;
+        bottom: 0.75rem;
+        right: 0.75rem;
+    }
+
+    .movie-info {
+        padding: 1rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .movie-title {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+        line-height: 1.3;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .movie-meta {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .separator {
+        margin: 0 0.5rem;
+    }
+
+    .movie-description {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        line-height: 1.4;
+        margin-bottom: 0.75rem;
+        flex: 1;
+    }
+
+    .movie-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .movie-actions .btn {
+        flex: 1;
+    }
+
+    .empty-watchlist {
+        min-height: 60vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .quick-actions {
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 2rem;
+    }
+
+    .action-card {
+        background: var(--secondary-color);
+        border-radius: 12px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .action-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-medium);
+    }
+
+    .action-content h5 {
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .action-content p {
+        margin-bottom: 0.75rem;
+    }
+
+    .pagination-wrapper {
+        margin-top: 4rem;
+        padding-top: 2rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .pagination .page-link {
+        background: var(--secondary-color);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: var(--text-primary);
+        padding: 0.5rem 0.75rem;
+        margin: 0 0.125rem;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .pagination .page-link:hover {
+        background: var(--accent-color);
+        border-color: var(--accent-color);
+        color: white;
+    }
+
+    .pagination .page-item.active .page-link {
+        background: var(--accent-color);
+        border-color: var(--accent-color);
+        color: white;
+    }
+
+    @media (max-width: 768px) {
+        .page-title {
+            font-size: 2rem;
+        }
+
+        .watchlist-stats {
+            margin-top: 1rem;
+        }
+
+        .movie-actions {
+            flex-direction: column;
+        }
+
+        .action-card {
+            flex-direction: column;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function removeFromWatchlist(movieId) {
+        if (confirm('Remove this movie from your watchlist?')) {
+            fetch('/api/remove_from_watchlist', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({movie_id: movieId})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'removed') {
+                    // Remove the movie card with animation
+                    const movieCard = document.querySelector(`[data-movie-id="${movieId}"]`);
+                    movieCard.style.transition = 'all 0.3s ease';
+                    movieCard.style.transform = 'scale(0)';
+                    movieCard.style.opacity = '0';
+                    
+                    setTimeout(() => {
+                        movieCard.remove();
+                        showNotification('Movie removed from watchlist', 'success');
+                        
+                        // Check if watchlist is empty
+                        const remainingCards = document.querySelectorAll('[data-movie-id]');
+                        if (remainingCards.length === 0) {
+                            location.reload();
+                        }
+                    }, 300);
+                } else {
+                    showNotification('Error removing movie from watchlist', 'error');
+                }
+            })
+            .catch(error => {
+                showNotification('Error removing movie from watchlist', 'error');
+            });
+        }
+    }
+
+    function playRandomMovie() {
+        const movieCards = document.querySelectorAll('[data-movie-id]');
+        if (movieCards.length > 0) {
+            const randomIndex = Math.floor(Math.random() * movieCards.length);
+            const randomCard = movieCards[randomIndex];
+            const playBtn = randomCard.querySelector('.play-btn');
+            if (playBtn) {
+                playBtn.click();
+            }
+        } else {
+            showNotification('No movies in your watchlist', 'info');
+        }
+    }
+
+    function shareWatchlist() {
+        if (navigator.share) {
+            navigator.share({
+                title: 'My Gospel Movies Watchlist',
+                text: 'Check out my watchlist on Gospel Movies!',
+                url: window.location.href
+            });
+        } else {
+            // Fallback: copy to clipboard
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                showNotification('Watchlist link copied to clipboard!', 'success');
+            });
+        }
+    }
+</script>
+{% endblock %}

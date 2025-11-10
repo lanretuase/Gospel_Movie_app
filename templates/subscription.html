@@ -1,0 +1,401 @@
+{% extends "base.html" %}
+
+{% block title %}Subscription Plans - Gospel Movies{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="subscription-header text-center mb-5">
+        <h1 class="page-title">Choose Your Plan</h1>
+        <p class="page-subtitle">Unlock the full power of gospel entertainment</p>
+    </div>
+
+    <!-- Current Plan -->
+    {% for plan in plans %}
+    {% if plan.current %}
+    <div class="current-plan-banner mb-4">
+        <div class="alert alert-success d-flex align-items-center">
+            <i class="fas fa-check-circle fa-2x me-3"></i>
+            <div>
+                <h5 class="mb-1">You're currently on the {{ plan.name }} Plan</h5>
+                <p class="mb-0">
+                    {% if plan.price > 0 %}
+                    ${{ "%.2f"|format(plan.price) }}/month
+                    {% else %}
+                    Free forever
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+
+    <!-- Plans Grid -->
+    <div class="row g-4 mb-5">
+        {% for plan in plans %}
+        <div class="col-lg-3 col-md-6">
+            <div class="plan-card {% if plan.current %}current{% endif %} {% if plan.name == 'Premium' %}featured{% endif %}">
+                {% if plan.name == 'Premium' %}
+                <div class="plan-badge">
+                    <i class="fas fa-star me-1"></i>Most Popular
+                </div>
+                {% endif %}
+                
+                <div class="plan-header">
+                    <h3 class="plan-name">{{ plan.name }}</h3>
+                    <div class="plan-price">
+                        {% if plan.price > 0 %}
+                        <span class="currency">$</span>
+                        <span class="amount">{{ "%.2f"|format(plan.price) }}</span>
+                        <span class="period">/month</span>
+                        {% else %}
+                        <span class="amount">Free</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="plan-features">
+                    <ul class="features-list">
+                        {% for feature in plan.features %}
+                        <li>
+                            <i class="fas fa-check text-success me-2"></i>
+                            {{ feature }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="plan-action">
+                    {% if plan.current %}
+                    <button class="btn btn-outline-success w-100" disabled>
+                        <i class="fas fa-check me-2"></i>Current Plan
+                    </button>
+                    {% else %}
+                    <button class="btn btn-primary-custom w-100" onclick="selectPlan('{{ plan.name.lower() }}')">
+                        {% if plan.price > 0 %}
+                        <i class="fas fa-crown me-2"></i>Upgrade Now
+                        {% else %}
+                        <i class="fas fa-arrow-down me-2"></i>Downgrade
+                        {% endif %}
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Feature Comparison -->
+    <div class="comparison-section">
+        <h3 class="text-center mb-4">Compare All Plans</h3>
+        <div class="table-responsive">
+            <table class="table comparison-table">
+                <thead>
+                    <tr>
+                        <th>Features</th>
+                        <th class="text-center">Free</th>
+                        <th class="text-center">Basic</th>
+                        <th class="text-center featured-col">Premium</th>
+                        <th class="text-center">Family</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Monthly Price</strong></td>
+                        <td class="text-center">$0</td>
+                        <td class="text-center">$9.99</td>
+                        <td class="text-center featured-col">$14.99</td>
+                        <td class="text-center">$19.99</td>
+                    </tr>
+                    <tr>
+                        <td>Video Quality</td>
+                        <td class="text-center">480p</td>
+                        <td class="text-center">720p HD</td>
+                        <td class="text-center featured-col">1080p Full HD</td>
+                        <td class="text-center">4K Ultra HD</td>
+                    </tr>
+                    <tr>
+                        <td>Simultaneous Devices</td>
+                        <td class="text-center">1</td>
+                        <td class="text-center">2</td>
+                        <td class="text-center featured-col">3</td>
+                        <td class="text-center">5</td>
+                    </tr>
+                    <tr>
+                        <td>Offline Downloads</td>
+                        <td class="text-center"><i class="fas fa-times text-danger"></i></td>
+                        <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                        <td class="text-center featured-col"><i class="fas fa-check text-success"></i></td>
+                        <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                    </tr>
+                    <tr>
+                        <td>Ad-Free Experience</td>
+                        <td class="text-center"><i class="fas fa-times text-danger"></i></td>
+                        <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                        <td class="text-center featured-col"><i class="fas fa-check text-success"></i></td>
+                        <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                    </tr>
+                    <tr>
+                        <td>Early Access to New Movies</td>
+                        <td class="text-center"><i class="fas fa-times text-danger"></i></td>
+                        <td class="text-center"><i class="fas fa-times text-danger"></i></td>
+                        <td class="text-center featured-col"><i class="fas fa-check text-success"></i></td>
+                        <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                    </tr>
+                    <tr>
+                        <td>Family Profiles</td>
+                        <td class="text-center"><i class="fas fa-times text-danger"></i></td>
+                        <td class="text-center"><i class="fas fa-times text-danger"></i></td>
+                        <td class="text-center featured-col"><i class="fas fa-times text-danger"></i></td>
+                        <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="faq-section mt-5">
+        <h3 class="text-center mb-4">Frequently Asked Questions</h3>
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="accordion" id="faqAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                Can I change my plan anytime?
+                            </button>
+                        </h2>
+                        <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Yes! You can upgrade or downgrade your plan at any time. Changes take effect immediately, and you'll be billed accordingly.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                What payment methods do you accept?
+                            </button>
+                        </h2>
+                        <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                We accept all major credit cards, PayPal, and digital wallets. All payments are processed securely.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                Can I cancel my subscription?
+                            </button>
+                        </h2>
+                        <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Yes, you can cancel your subscription at any time. You'll continue to have access until the end of your current billing period.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .subscription-header {
+        padding: 3rem 0 2rem;
+    }
+
+    .page-title {
+        font-size: 3rem;
+        font-weight: 700;
+        background: var(--gradient-gold);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1rem;
+    }
+
+    .page-subtitle {
+        font-size: 1.2rem;
+        color: var(--text-secondary);
+    }
+
+    .plan-card {
+        background: var(--secondary-color);
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: var(--shadow-medium);
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+        position: relative;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .plan-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-heavy);
+    }
+
+    .plan-card.featured {
+        border-color: var(--accent-color);
+        transform: scale(1.05);
+    }
+
+    .plan-card.current {
+        border-color: var(--success-color);
+    }
+
+    .plan-badge {
+        position: absolute;
+        top: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--accent-color);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .plan-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .plan-name {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 1rem;
+    }
+
+    .plan-price {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 0.25rem;
+    }
+
+    .currency {
+        font-size: 1.2rem;
+        color: var(--text-secondary);
+    }
+
+    .amount {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--accent-color);
+    }
+
+    .period {
+        font-size: 1rem;
+        color: var(--text-secondary);
+    }
+
+    .plan-features {
+        flex: 1;
+        margin-bottom: 2rem;
+    }
+
+    .features-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .features-list li {
+        padding: 0.75rem 0;
+        color: var(--text-secondary);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .features-list li:last-child {
+        border-bottom: none;
+    }
+
+    .comparison-table {
+        background: var(--secondary-color);
+        border-radius: 12px;
+        overflow: hidden;
+        color: var(--text-primary);
+    }
+
+    .comparison-table th {
+        background: var(--primary-color);
+        border: none;
+        padding: 1rem;
+        font-weight: 600;
+    }
+
+    .comparison-table td {
+        border-color: rgba(255, 255, 255, 0.1);
+        padding: 1rem;
+    }
+
+    .featured-col {
+        background: rgba(229, 9, 20, 0.1);
+        color: var(--accent-color);
+        font-weight: 600;
+    }
+
+    .accordion-item {
+        background: var(--secondary-color);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        margin-bottom: 1rem;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .accordion-button {
+        background: transparent;
+        color: var(--text-primary);
+        border: none;
+        padding: 1.25rem;
+    }
+
+    .accordion-button:not(.collapsed) {
+        background: rgba(229, 9, 20, 0.1);
+        color: var(--accent-color);
+    }
+
+    .accordion-body {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-secondary);
+    }
+
+    @media (max-width: 768px) {
+        .page-title {
+            font-size: 2rem;
+        }
+        
+        .plan-card.featured {
+            transform: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function selectPlan(planName) {
+        // Show confirmation modal or redirect to payment
+        if (confirm(`Are you sure you want to switch to the ${planName} plan?`)) {
+            // In a real app, this would redirect to payment processing
+            showNotification(`Switching to ${planName} plan... (Demo mode)`, 'info');
+            
+            // Simulate plan change
+            setTimeout(() => {
+                showNotification('Plan changed successfully!', 'success');
+            }, 2000);
+        }
+    }
+</script>
+{% endblock %}

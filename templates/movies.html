@@ -1,0 +1,751 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Movies - Gospel Movies{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header Section -->
+    <div class="movies-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h1 class="page-title">
+                        <i class="fas fa-film me-3"></i>Browse Movies
+                    </h1>
+                    <p class="page-subtitle">Discover thousands of inspirational movies and documentaries</p>
+                </div>
+                <div class="col-md-6">
+                    <div class="movies-stats text-md-end">
+                        <div class="stat-item">
+                            <span class="stat-number">{{ movies.total }}</span>
+                            <span class="stat-label">Total Movies</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="filters-section">
+        <div class="container">
+            <div class="filters-card">
+                <form method="GET" id="filtersForm" class="row g-3">
+                    <!-- Search -->
+                    <div class="col-md-4">
+                        <div class="filter-group">
+                            <label class="filter-label">
+                                <i class="fas fa-search me-2"></i>Search Movies
+                            </label>
+                            <input type="text" 
+                                   class="form-control filter-input" 
+                                   name="search" 
+                                   value="{{ request.args.get('search', '') }}"
+                                   placeholder="Search by title, director, cast...">
+                        </div>
+                    </div>
+
+                    <!-- Genre Filter -->
+                    <div class="col-md-2">
+                        <div class="filter-group">
+                            <label class="filter-label">
+                                <i class="fas fa-tags me-2"></i>Genre
+                            </label>
+                            <select class="form-select filter-select" name="genre">
+                                <option value="">All Genres</option>
+                                {% for genre_tuple in genres %}
+                                {% set genre = genre_tuple[0] %}
+                                {% if genre %}
+                                <option value="{{ genre }}" 
+                                        {% if request.args.get('genre') == genre %}selected{% endif %}>
+                                    {{ genre }}
+                                </option>
+                                {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Year Filter -->
+                    <div class="col-md-2">
+                        <div class="filter-group">
+                            <label class="filter-label">
+                                <i class="fas fa-calendar me-2"></i>Year
+                            </label>
+                            <select class="form-select filter-select" name="year">
+                                <option value="">All Years</option>
+                                {% for year in range(2024, 1980, -1) %}
+                                <option value="{{ year }}" 
+                                        {% if request.args.get('year')|int == year %}selected{% endif %}>
+                                    {{ year }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Quality Filter -->
+                    <div class="col-md-2">
+                        <div class="filter-group">
+                            <label class="filter-label">
+                                <i class="fas fa-hd-video me-2"></i>Quality
+                            </label>
+                            <select class="form-select filter-select" name="quality">
+                                <option value="">All Qualities</option>
+                                <option value="480p" {% if request.args.get('quality') == '480p' %}selected{% endif %}>480p</option>
+                                <option value="720p" {% if request.args.get('quality') == '720p' %}selected{% endif %}>720p</option>
+                                <option value="1080p" {% if request.args.get('quality') == '1080p' %}selected{% endif %}>1080p</option>
+                                <option value="4k" {% if request.args.get('quality') == '4k' %}selected{% endif %}>4K</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Sort Filter -->
+                    <div class="col-md-2">
+                        <div class="filter-group">
+                            <label class="filter-label">
+                                <i class="fas fa-sort me-2"></i>Sort By
+                            </label>
+                            <select class="form-select filter-select" name="sort">
+                                <option value="newest" {% if request.args.get('sort') == 'newest' %}selected{% endif %}>Newest First</option>
+                                <option value="oldest" {% if request.args.get('sort') == 'oldest' %}selected{% endif %}>Oldest First</option>
+                                <option value="title" {% if request.args.get('sort') == 'title' %}selected{% endif %}>Title A-Z</option>
+                                <option value="rating" {% if request.args.get('sort') == 'rating' %}selected{% endif %}>Highest Rated</option>
+                                <option value="popular" {% if request.args.get('sort') == 'popular' %}selected{% endif %}>Most Popular</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Active Filters -->
+                <div class="active-filters mt-3" id="activeFilters">
+                    {% if request.args.get('search') or request.args.get('genre') or request.args.get('year') or request.args.get('quality') %}
+                    <div class="d-flex align-items-center flex-wrap">
+                        <span class="me-2 text-muted">Active filters:</span>
+                        
+                        {% if request.args.get('search') %}
+                        <span class="filter-tag">
+                            Search: "{{ request.args.get('search') }}"
+                            <a href="{{ url_for('movies', genre=request.args.get('genre'), year=request.args.get('year'), quality=request.args.get('quality'), sort=request.args.get('sort')) }}" class="filter-remove">×</a>
+                        </span>
+                        {% endif %}
+                        
+                        {% if request.args.get('genre') %}
+                        <span class="filter-tag">
+                            Genre: {{ request.args.get('genre') }}
+                            <a href="{{ url_for('movies', search=request.args.get('search'), year=request.args.get('year'), quality=request.args.get('quality'), sort=request.args.get('sort')) }}" class="filter-remove">×</a>
+                        </span>
+                        {% endif %}
+                        
+                        {% if request.args.get('year') %}
+                        <span class="filter-tag">
+                            Year: {{ request.args.get('year') }}
+                            <a href="{{ url_for('movies', search=request.args.get('search'), genre=request.args.get('genre'), quality=request.args.get('quality'), sort=request.args.get('sort')) }}" class="filter-remove">×</a>
+                        </span>
+                        {% endif %}
+                        
+                        {% if request.args.get('quality') %}
+                        <span class="filter-tag">
+                            Quality: {{ request.args.get('quality') }}
+                            <a href="{{ url_for('movies', search=request.args.get('search'), genre=request.args.get('genre'), year=request.args.get('year'), sort=request.args.get('sort')) }}" class="filter-remove">×</a>
+                        </span>
+                        {% endif %}
+                        
+                        <a href="{{ url_for('movies') }}" class="btn btn-sm btn-outline-secondary ms-2">
+                            <i class="fas fa-times me-1"></i>Clear All
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Movies Grid -->
+    <div class="movies-grid">
+        <div class="container">
+            {% if movies.items %}
+            <div class="row" id="moviesContainer">
+                {% for movie in movies.items %}
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 mb-4">
+                    <div class="movie-card" onclick="window.location.href='{{ url_for('movie_detail', movie_id=movie.id) }}'">
+                        <div class="movie-poster">
+                            <img src="{{ movie.thumbnail or '/static/images/default-movie.jpg' }}" 
+                                 alt="{{ movie.title }}" 
+                                 class="poster-image"
+                                 loading="lazy">
+                            
+                            <!-- Overlay -->
+                            <div class="movie-overlay">
+                                <div class="overlay-content">
+                                    <button class="btn btn-primary-custom btn-sm play-btn" 
+                                            onclick="event.stopPropagation(); window.location.href='{{ url_for('watch_movie', movie_id=movie.id) }}'">
+                                        <i class="fas fa-play me-1"></i>Play
+                                    </button>
+                                    <button class="btn btn-outline-light btn-sm info-btn" 
+                                            onclick="event.stopPropagation(); window.location.href='{{ url_for('movie_detail', movie_id=movie.id) }}'">
+                                        <i class="fas fa-info"></i>
+                                    </button>
+                                    <button class="btn btn-outline-light btn-sm watchlist-btn" 
+                                            onclick="event.stopPropagation(); addToWatchlist({{ movie.id }})">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Badges -->
+                            <div class="movie-badges">
+                                {% if movie.is_featured %}
+                                <span class="badge badge-featured">
+                                    <i class="fas fa-star"></i>
+                                </span>
+                                {% endif %}
+                                {% if movie.is_trending %}
+                                <span class="badge badge-trending">
+                                    <i class="fas fa-fire"></i>
+                                </span>
+                                {% endif %}
+                                <span class="badge badge-duration">{{ movie.duration }}m</span>
+                            </div>
+
+                            <!-- Quality Badge -->
+                            <div class="quality-badge">
+                                {% set qualities = movie.get_available_qualities() %}
+                                {% if '4k' in qualities %}
+                                <span class="quality-4k">4K</span>
+                                {% elif '1080p' in qualities %}
+                                <span class="quality-hd">HD</span>
+                                {% else %}
+                                <span class="quality-sd">SD</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="movie-info">
+                            <h5 class="movie-title">{{ movie.title }}</h5>
+                            <div class="movie-meta">
+                                <span class="year">{{ movie.release_year }}</span>
+                                <span class="separator">•</span>
+                                <span class="genre">{{ movie.genre }}</span>
+                                {% if movie.app_rating > 0 %}
+                                <span class="separator">•</span>
+                                <span class="rating">
+                                    <i class="fas fa-star text-warning"></i>
+                                    {{ "%.1f"|format(movie.app_rating) }}
+                                </span>
+                                {% endif %}
+                            </div>
+                            <p class="movie-description">{{ movie.description[:100] }}{% if movie.description|length > 100 %}...{% endif %}</p>
+                            
+                            <div class="movie-stats">
+                                <span class="views">
+                                    <i class="fas fa-eye me-1"></i>{{ movie.view_count }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if movies.pages > 1 %}
+            <div class="pagination-wrapper">
+                <nav aria-label="Movie pagination">
+                    <ul class="pagination justify-content-center">
+                        {% if movies.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('movies', page=movies.prev_num, **request.args) }}">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        {% for page_num in movies.iter_pages() %}
+                            {% if page_num %}
+                                {% if page_num != movies.page %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('movies', page=page_num, **request.args) }}">{{ page_num }}</a>
+                                </li>
+                                {% else %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ page_num }}</span>
+                                </li>
+                                {% endif %}
+                            {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if movies.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('movies', page=movies.next_num, **request.args) }}">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                
+                <div class="pagination-info text-center mt-3">
+                    <span class="text-muted">
+                        Showing {{ movies.per_page * (movies.page - 1) + 1 }} - 
+                        {{ movies.per_page * movies.page if movies.page < movies.pages else movies.total }} 
+                        of {{ movies.total }} movies
+                    </span>
+                </div>
+            </div>
+            {% endif %}
+
+            {% else %}
+            <!-- No Results -->
+            <div class="no-results">
+                <div class="text-center py-5">
+                    <i class="fas fa-search fa-4x text-muted mb-4"></i>
+                    <h3>No movies found</h3>
+                    <p class="text-muted mb-4">Try adjusting your search criteria or browse all movies.</p>
+                    <a href="{{ url_for('movies') }}" class="btn btn-primary-custom">
+                        <i class="fas fa-refresh me-2"></i>View All Movies
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .movies-header {
+        background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+        padding: 3rem 0 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: var(--gradient-gold);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+        color: var(--text-secondary);
+        font-size: 1.1rem;
+        margin-bottom: 0;
+    }
+
+    .movies-stats {
+        display: flex;
+        gap: 2rem;
+    }
+
+    .stat-item {
+        text-align: center;
+    }
+
+    .stat-number {
+        display: block;
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--accent-color);
+    }
+
+    .stat-label {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+    }
+
+    .filters-section {
+        margin-bottom: 3rem;
+    }
+
+    .filters-card {
+        background: var(--secondary-color);
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: var(--shadow-medium);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .filter-group {
+        margin-bottom: 0;
+    }
+
+    .filter-label {
+        color: var(--text-primary);
+        font-weight: 500;
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .filter-input, .filter-select {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        color: var(--text-primary);
+        padding: 0.6rem 0.75rem;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+
+    .filter-input:focus, .filter-select:focus {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 2px rgba(229, 9, 20, 0.1);
+        color: var(--text-primary);
+    }
+
+    .filter-select option {
+        background: var(--secondary-color);
+        color: var(--text-primary);
+    }
+
+    .active-filters {
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 1rem;
+    }
+
+    .filter-tag {
+        background: var(--accent-color);
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        margin-right: 0.5rem;
+        margin-bottom: 0.5rem;
+        display: inline-block;
+    }
+
+    .filter-remove {
+        color: white;
+        text-decoration: none;
+        margin-left: 0.5rem;
+        font-weight: bold;
+    }
+
+    .filter-remove:hover {
+        color: #ccc;
+    }
+
+    .movies-grid {
+        min-height: 60vh;
+    }
+
+    .movie-card {
+        background: var(--secondary-color);
+        border-radius: 12px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .movie-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: var(--shadow-heavy);
+    }
+
+    .movie-poster {
+        position: relative;
+        aspect-ratio: 2/3;
+        overflow: hidden;
+    }
+
+    .poster-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: all 0.3s ease;
+    }
+
+    .movie-card:hover .poster-image {
+        transform: scale(1.05);
+    }
+
+    .movie-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: all 0.3s ease;
+    }
+
+    .movie-card:hover .movie-overlay {
+        opacity: 1;
+    }
+
+    .overlay-content {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .play-btn, .info-btn, .watchlist-btn {
+        border-radius: 50%;
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+    }
+
+    .movie-badges {
+        position: absolute;
+        top: 0.75rem;
+        left: 0.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .badge {
+        padding: 0.25rem 0.5rem;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+
+    .badge-featured {
+        background: var(--warning-color);
+        color: var(--primary-color);
+    }
+
+    .badge-trending {
+        background: var(--accent-color);
+        color: white;
+    }
+
+    .badge-duration {
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+    }
+
+    .quality-badge {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+    }
+
+    .quality-4k, .quality-hd, .quality-sd {
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        font-weight: 700;
+    }
+
+    .quality-4k {
+        background: var(--success-color);
+        color: white;
+    }
+
+    .quality-hd {
+        background: #17a2b8;
+        color: white;
+    }
+
+    .quality-sd {
+        background: var(--text-muted);
+        color: white;
+    }
+
+    .movie-info {
+        padding: 1rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .movie-title {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+        line-height: 1.3;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .movie-meta {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .separator {
+        margin: 0 0.5rem;
+    }
+
+    .movie-description {
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        line-height: 1.4;
+        margin-bottom: 0.75rem;
+        flex: 1;
+    }
+
+    .movie-stats {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+
+    .pagination-wrapper {
+        margin-top: 4rem;
+        padding-top: 2rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .pagination .page-link {
+        background: var(--secondary-color);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: var(--text-primary);
+        padding: 0.5rem 0.75rem;
+        margin: 0 0.125rem;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .pagination .page-link:hover {
+        background: var(--accent-color);
+        border-color: var(--accent-color);
+        color: white;
+    }
+
+    .pagination .page-item.active .page-link {
+        background: var(--accent-color);
+        border-color: var(--accent-color);
+        color: white;
+    }
+
+    .pagination .page-item.disabled .page-link {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.1);
+        color: var(--text-muted);
+    }
+
+    .no-results {
+        min-height: 50vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    @media (max-width: 768px) {
+        .page-title {
+            font-size: 2rem;
+        }
+
+        .filters-card {
+            padding: 1.5rem;
+        }
+
+        .movies-stats {
+            margin-top: 2rem;
+            justify-content: center;
+        }
+
+        .filter-tag {
+            font-size: 0.75rem;
+        }
+
+        .movie-card {
+            margin-bottom: 1.5rem;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .overlay-content {
+            flex-direction: column;
+        }
+
+        .play-btn, .watchlist-btn {
+            width: 40px;
+            height: 40px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const filtersForm = document.getElementById('filtersForm');
+        
+        // Auto-submit form when filters change
+        filtersForm.addEventListener('change', function() {
+            this.submit();
+        });
+
+        // Search input with debounce
+        const searchInput = filtersForm.querySelector('input[name="search"]');
+        let searchTimeout;
+        
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                filtersForm.submit();
+            }, 500);
+        });
+
+        // Lazy loading for movie images
+        const images = document.querySelectorAll('img[loading="lazy"]');
+        const imageObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const img = entry.target;
+                    img.src = img.src || img.dataset.src;
+                    img.classList.add('loaded');
+                    imageObserver.unobserve(img);
+                }
+            });
+        });
+
+        images.forEach(img => imageObserver.observe(img));
+
+        // Infinite scroll (optional enhancement)
+        let loading = false;
+        window.addEventListener('scroll', function() {
+            if (loading) return;
+            
+            if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 1000) {
+                // Load more movies if available
+                const nextPageLink = document.querySelector('.pagination .page-item:not(.active) .page-link[href*="page="]');
+                if (nextPageLink) {
+                    loading = true;
+                    // Implementation for infinite scroll would go here
+                }
+            }
+        });
+
+        // Movie card click analytics
+        document.querySelectorAll('.movie-card').forEach(card => {
+            card.addEventListener('click', function() {
+                // Track movie view analytics
+                const movieTitle = this.querySelector('.movie-title').textContent;
+                console.log('Movie clicked:', movieTitle);
+                // Send analytics data to server
+            });
+        });
+    });
+</script>
+{% endblock %}

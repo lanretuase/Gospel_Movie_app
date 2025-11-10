@@ -1,0 +1,694 @@
+{% extends "base.html" %}
+
+{% block title %}{{ movie.title }} - Gospel Movies{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Movie Hero Section -->
+    <div class="row movie-hero-section">
+        <div class="col-md-4">
+            <div class="movie-poster">
+                {% if movie.thumbnail %}
+                    <img src="{{ url_for('static', filename='uploads/thumbnails/' + movie.thumbnail) }}" 
+                         alt="{{ movie.title }}" class="img-fluid rounded">
+                {% else %}
+                    <div class="placeholder-poster d-flex align-items-center justify-content-center">
+                        <i class="fas fa-film fa-4x text-muted"></i>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="movie-info">
+                <h1 class="movie-title">{{ movie.title }}</h1>
+                <div class="movie-meta mb-3">
+                    <span class="badge bg-primary me-2">{{ movie.genre }}</span>
+                    <span class="text-muted me-3">{{ movie.release_year }}</span>
+                    <span class="text-muted me-3">{{ movie.duration }} min</span>
+                    {% if movie.director %}
+                        <span class="text-muted">Dir: {{ movie.director }}</span>
+                    {% endif %}
+                </div>
+                
+                <!-- Rating Display -->
+                <div class="movie-rating mb-3">
+                    <div class="d-flex align-items-center">
+                        <div class="stars me-3">
+                            {% for i in range(1, 6) %}
+                                {% if i <= movie.app_rating %}
+                                    <i class="fas fa-star text-warning"></i>
+                                {% elif i - 0.5 <= movie.app_rating %}
+                                    <i class="fas fa-star-half-alt text-warning"></i>
+                                {% else %}
+                                    <i class="far fa-star text-warning"></i>
+                                {% endif %}
+                            {% endfor %}
+                            <span class="ms-2 fw-bold">{{ "%.1f"|format(movie.app_rating) }}</span>
+                        </div>
+                        <small class="text-muted">
+                            ({{ total_ratings }} ratings, {{ total_reviews }} reviews)
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons mb-4">
+                    {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('watch_movie', movie_id=movie.id) }}" 
+                           class="btn btn-primary btn-lg me-2">
+                            <i class="fas fa-play me-2"></i>Watch Now
+                        </a>
+                        <button class="btn btn-outline-light me-2" id="watchlistBtn" 
+                                data-movie-id="{{ movie.id }}" data-in-watchlist="{{ in_watchlist|lower }}">
+                            <i class="fas fa-plus me-2"></i>
+                            <span>{{ 'Remove from Watchlist' if in_watchlist else 'Add to Watchlist' }}</span>
+                        </button>
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg me-2">
+                            <i class="fas fa-play me-2"></i>Sign In to Watch
+                        </a>
+                    {% endif %}
+                    <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#shareModal">
+                        <i class="fas fa-share me-2"></i>Share
+                    </button>
+                </div>
+
+                <!-- Movie Description -->
+                <div class="movie-description">
+                    <h5>Synopsis</h5>
+                    <p class="lead">{{ movie.description }}</p>
+                </div>
+
+                <!-- Cast -->
+                {% if movie.get_cast_list() %}
+                <div class="movie-cast">
+                    <h5>Cast</h5>
+                    <div class="cast-list">
+                        {% for actor in movie.get_cast_list() %}
+                            <span class="badge bg-secondary me-2 mb-2">{{ actor }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Reviews and Ratings Section -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="reviews-section">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3>Reviews & Ratings</h3>
+                    {% if current_user.is_authenticated and not user_review %}
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#reviewModal">
+                            <i class="fas fa-edit me-2"></i>Write a Review
+                        </button>
+                    {% endif %}
+                </div>
+
+                <!-- Rating Summary -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="rating-summary">
+                            <h4>Rating Breakdown</h4>
+                            {% for rating in range(5, 0, -1) %}
+                                <div class="rating-bar mb-2">
+                                    <div class="d-flex align-items-center">
+                                        <span class="rating-label me-2">{{ rating }} stars</span>
+                                        <div class="progress flex-grow-1 me-2">
+                                            {% set percentage = (rating_distribution[rating] / total_ratings * 100) if total_ratings > 0 else 0 %}
+                                            <div class="progress-bar bg-warning" style="width: {{ percentage }}%"></div>
+                                        </div>
+                                        <span class="rating-count">{{ rating_distribution[rating] }}</span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        {% if current_user.is_authenticated %}
+                            <div class="user-rating">
+                                <h5>Your Rating</h5>
+                                {% if user_rating %}
+                                    <div class="current-rating mb-3">
+                                        <div class="stars">
+                                            {% for i in range(1, 6) %}
+                                                <i class="fas fa-star {{ 'text-warning' if i <= user_rating.rating else 'text-muted' }}"></i>
+                                            {% endfor %}
+                                        </div>
+                                        <small class="text-muted d-block">Rated on {{ user_rating.created_at.strftime('%B %d, %Y') }}</small>
+                                    </div>
+                                {% endif %}
+                                <div class="rating-input">
+                                    <label class="form-label">Rate this movie:</label>
+                                    <div class="star-rating" data-movie-id="{{ movie.id }}">
+                                        {% for i in range(1, 6) %}
+                                            <i class="far fa-star rating-star" data-rating="{{ i }}"></i>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Reviews List -->
+                <div class="reviews-list">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4>User Reviews</h4>
+                        <div class="sort-options">
+                            <select class="form-select" id="reviewSort">
+                                <option value="newest">Newest First</option>
+                                <option value="oldest">Oldest First</option>
+                                <option value="helpful">Most Helpful</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div id="reviewsContainer">
+                        <!-- Reviews will be loaded here via JavaScript -->
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <button id="loadMoreReviews" class="btn btn-outline-primary" style="display: none;">
+                            Load More Reviews
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Review Modal -->
+{% if current_user.is_authenticated %}
+<div class="modal fade" id="reviewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Write a Review for "{{ movie.title }}"</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="reviewForm">
+                    <div class="mb-3">
+                        <label class="form-label">Your Rating *</label>
+                        <div class="star-rating-modal">
+                            {% for i in range(1, 6) %}
+                                <i class="far fa-star rating-star-modal" data-rating="{{ i }}"></i>
+                            {% endfor %}
+                        </div>
+                        <input type="hidden" id="reviewRating" name="rating" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="reviewTitle" class="form-label">Review Title *</label>
+                        <input type="text" class="form-control" id="reviewTitle" name="title" 
+                               placeholder="Summarize your review in a few words" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="reviewContent" class="form-label">Your Review *</label>
+                        <textarea class="form-control" id="reviewContent" name="content" rows="5" 
+                                  placeholder="Share your thoughts about this movie..." required></textarea>
+                        <div class="form-text">Minimum 20 characters</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="spoilerCheck" name="is_spoiler">
+                            <label class="form-check-label" for="spoilerCheck">
+                                This review contains spoilers
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="submitReview">Submit Review</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Share Modal -->
+<div class="modal fade" id="shareModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Share "{{ movie.title }}"</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Share Link</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="shareLink" 
+                               value="{{ request.url }}" readonly>
+                        <button class="btn btn-outline-secondary" type="button" id="copyLink">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="social-share">
+                    <h6>Share on Social Media</h6>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="btn btn-primary btn-sm" id="shareTwitter">
+                            <i class="fab fa-twitter me-1"></i>Twitter
+                        </a>
+                        <a href="#" class="btn btn-primary btn-sm" id="shareFacebook">
+                            <i class="fab fa-facebook me-1"></i>Facebook
+                        </a>
+                        <a href="#" class="btn btn-success btn-sm" id="shareWhatsApp">
+                            <i class="fab fa-whatsapp me-1"></i>WhatsApp
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.movie-hero-section {
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    padding: 2rem;
+    border-radius: 10px;
+    margin-bottom: 2rem;
+}
+
+.movie-poster img {
+    width: 100%;
+    max-width: 300px;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.placeholder-poster {
+    width: 100%;
+    max-width: 300px;
+    height: 450px;
+    background: #333;
+    border-radius: 10px;
+}
+
+.movie-title {
+    color: #fff;
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 1rem;
+}
+
+.movie-meta .badge {
+    font-size: 0.9rem;
+}
+
+.stars i {
+    font-size: 1.2rem;
+}
+
+.rating-bar {
+    display: flex;
+    align-items: center;
+}
+
+.rating-label {
+    width: 70px;
+    font-size: 0.9rem;
+}
+
+.rating-count {
+    width: 30px;
+    text-align: right;
+    font-size: 0.9rem;
+}
+
+.star-rating, .star-rating-modal {
+    cursor: pointer;
+}
+
+.star-rating i, .star-rating-modal i {
+    font-size: 1.5rem;
+    margin-right: 0.25rem;
+    transition: color 0.2s;
+}
+
+.star-rating i:hover, .star-rating-modal i:hover {
+    color: #ffc107 !important;
+}
+
+.review-card {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    background: #fff;
+}
+
+.review-header {
+    display: flex;
+    justify-content-between;
+    align-items-start;
+    margin-bottom: 1rem;
+}
+
+.review-meta {
+    font-size: 0.9rem;
+    color: #6c757d;
+}
+
+.spoiler-content {
+    background: #f8f9fa;
+    border: 1px dashed #dee2e6;
+    padding: 1rem;
+    border-radius: 5px;
+    margin: 1rem 0;
+}
+
+.spoiler-hidden {
+    filter: blur(5px);
+    transition: filter 0.3s;
+}
+
+.helpful-buttons {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.sort-options select {
+    width: auto;
+}
+
+@media (max-width: 768px) {
+    .movie-hero-section {
+        text-align: center;
+    }
+    
+    .movie-title {
+        font-size: 2rem;
+    }
+    
+    .action-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const movieId = {{ movie.id }};
+    let currentPage = 1;
+    let currentSort = 'newest';
+    
+    // Load initial reviews
+    loadReviews();
+    
+    // Star rating functionality
+    setupStarRating();
+    
+    // Review form handling
+    setupReviewForm();
+    
+    // Watchlist functionality
+    setupWatchlist();
+    
+    // Share functionality
+    setupShare();
+    
+    // Review sorting
+    document.getElementById('reviewSort').addEventListener('change', function() {
+        currentSort = this.value;
+        currentPage = 1;
+        loadReviews(true);
+    });
+    
+    // Load more reviews
+    document.getElementById('loadMoreReviews').addEventListener('click', function() {
+        currentPage++;
+        loadReviews();
+    });
+    
+    function loadReviews(reset = false) {
+        if (reset) {
+            document.getElementById('reviewsContainer').innerHTML = '';
+        }
+        
+        fetch(`/api/movie_reviews/${movieId}?page=${currentPage}&sort=${currentSort}`)
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('reviewsContainer');
+                
+                if (data.reviews.length === 0 && currentPage === 1) {
+                    container.innerHTML = '<div class="text-center text-muted py-4"><i class="fas fa-comments fa-3x mb-3"></i><p>No reviews yet. Be the first to review this movie!</p></div>';
+                    return;
+                }
+                
+                data.reviews.forEach(review => {
+                    const reviewElement = createReviewElement(review);
+                    container.appendChild(reviewElement);
+                });
+                
+                // Show/hide load more button
+                const loadMoreBtn = document.getElementById('loadMoreReviews');
+                if (data.has_next) {
+                    loadMoreBtn.style.display = 'block';
+                } else {
+                    loadMoreBtn.style.display = 'none';
+                }
+            })
+            .catch(error => {
+                console.error('Error loading reviews:', error);
+            });
+    }
+    
+    function createReviewElement(review) {
+        const div = document.createElement('div');
+        div.className = 'review-card';
+        
+        const stars = Array.from({length: 5}, (_, i) => {
+            const filled = i < review.rating;
+            return `<i class="fas fa-star ${filled ? 'text-warning' : 'text-muted'}"></i>`;
+        }).join('');
+        
+        const spoilerClass = review.is_spoiler ? 'spoiler-hidden' : '';
+        const spoilerWarning = review.is_spoiler ? '<div class="alert alert-warning alert-sm mb-2"><i class="fas fa-exclamation-triangle me-1"></i> This review contains spoilers. <button class="btn btn-link btn-sm p-0" onclick="this.parentElement.nextElementSibling.classList.remove(\'spoiler-hidden\'); this.parentElement.style.display=\'none\';">Show anyway</button></div>' : '';
+        
+        div.innerHTML = `
+            <div class="review-header">
+                <div>
+                    <h5 class="mb-1">${review.title}</h5>
+                    <div class="review-meta">
+                        <span class="me-3"><i class="fas fa-user me-1"></i>${review.user.first_name} ${review.user.last_name}</span>
+                        <span class="me-3"><i class="fas fa-calendar me-1"></i>${review.created_at}</span>
+                        <div class="stars">${stars}</div>
+                    </div>
+                </div>
+                <div class="helpful-count">
+                    <small class="text-muted">
+                        <i class="fas fa-thumbs-up me-1"></i>${review.helpful_count} helpful
+                    </small>
+                </div>
+            </div>
+            ${spoilerWarning}
+            <div class="review-content ${spoilerClass}">
+                <p>${review.content}</p>
+            </div>
+            {% if current_user.is_authenticated %}
+            <div class="helpful-buttons">
+                <button class="btn btn-outline-success btn-sm" onclick="markHelpful(${review.id}, true)">
+                    <i class="fas fa-thumbs-up me-1"></i>Helpful
+                </button>
+                <button class="btn btn-outline-danger btn-sm" onclick="markHelpful(${review.id}, false)">
+                    <i class="fas fa-thumbs-down me-1"></i>Not Helpful
+                </button>
+            </div>
+            {% endif %}
+        `;
+        
+        return div;
+    }
+    
+    function setupStarRating() {
+        // Main rating stars
+        const ratingStars = document.querySelectorAll('.star-rating .rating-star');
+        ratingStars.forEach((star, index) => {
+            star.addEventListener('click', function() {
+                const rating = parseInt(this.dataset.rating);
+                submitRating(rating);
+                updateStarDisplay(ratingStars, rating);
+            });
+            
+            star.addEventListener('mouseenter', function() {
+                const rating = parseInt(this.dataset.rating);
+                updateStarDisplay(ratingStars, rating);
+            });
+        });
+        
+        // Modal rating stars
+        const modalStars = document.querySelectorAll('.star-rating-modal .rating-star-modal');
+        modalStars.forEach((star, index) => {
+            star.addEventListener('click', function() {
+                const rating = parseInt(this.dataset.rating);
+                document.getElementById('reviewRating').value = rating;
+                updateStarDisplay(modalStars, rating);
+            });
+            
+            star.addEventListener('mouseenter', function() {
+                const rating = parseInt(this.dataset.rating);
+                updateStarDisplay(modalStars, rating);
+            });
+        });
+    }
+    
+    function updateStarDisplay(stars, rating) {
+        stars.forEach((star, index) => {
+            if (index < rating) {
+                star.className = 'fas fa-star text-warning';
+            } else {
+                star.className = 'far fa-star text-muted';
+            }
+        });
+    }
+    
+    function submitRating(rating) {
+        fetch('/api/rate_movie', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                movie_id: movieId,
+                rating: rating
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                location.reload(); // Refresh to show updated rating
+            }
+        })
+        .catch(error => {
+            console.error('Error submitting rating:', error);
+        });
+    }
+    
+    function setupReviewForm() {
+        const submitBtn = document.getElementById('submitReview');
+        if (submitBtn) {
+            submitBtn.addEventListener('click', function() {
+                const form = document.getElementById('reviewForm');
+                const formData = new FormData(form);
+                
+                const reviewData = {
+                    movie_id: movieId,
+                    title: formData.get('title'),
+                    content: formData.get('content'),
+                    rating: parseInt(formData.get('rating')),
+                    is_spoiler: formData.has('is_spoiler')
+                };
+                
+                fetch('/api/submit_review', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(reviewData)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        location.reload(); // Refresh to show new review
+                    } else {
+                        alert(data.error || 'Error submitting review');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error submitting review:', error);
+                    alert('Error submitting review');
+                });
+            });
+        }
+    }
+    
+    function setupWatchlist() {
+        const watchlistBtn = document.getElementById('watchlistBtn');
+        if (watchlistBtn) {
+            watchlistBtn.addEventListener('click', function() {
+                const inWatchlist = this.dataset.inWatchlist === 'true';
+                const endpoint = inWatchlist ? '/api/remove_from_watchlist' : '/api/add_to_watchlist';
+                
+                fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        movie_id: movieId
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'added' || data.status === 'removed') {
+                        location.reload();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error updating watchlist:', error);
+                });
+            });
+        }
+    }
+    
+    function setupShare() {
+        // Copy link functionality
+        document.getElementById('copyLink').addEventListener('click', function() {
+            const shareLink = document.getElementById('shareLink');
+            shareLink.select();
+            document.execCommand('copy');
+            
+            this.innerHTML = '<i class="fas fa-check"></i>';
+            setTimeout(() => {
+                this.innerHTML = '<i class="fas fa-copy"></i>';
+            }, 2000);
+        });
+        
+        // Social media sharing
+        const shareUrl = encodeURIComponent(window.location.href);
+        const shareText = encodeURIComponent(`Check out "${document.title}" on Gospel Movies!`);
+        
+        document.getElementById('shareTwitter').href = `https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareText}`;
+        document.getElementById('shareFacebook').href = `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`;
+        document.getElementById('shareWhatsApp').href = `https://wa.me/?text=${shareText}%20${shareUrl}`;
+    }
+});
+
+// Global function for helpful voting
+function markHelpful(reviewId, isHelpful) {
+    fetch('/api/review_helpful', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            review_id: reviewId,
+            is_helpful: isHelpful
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            location.reload(); // Refresh to show updated helpful count
+        }
+    })
+    .catch(error => {
+        console.error('Error marking review helpful:', error);
+    });
+}
+</script>
+{% endblock %}

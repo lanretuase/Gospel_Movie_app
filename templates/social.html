@@ -1,0 +1,866 @@
+{% extends "base.html" %}
+
+{% block title %}Social - Gospel Movies{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Social Header -->
+    <div class="social-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="page-title">
+                        <i class="fas fa-users me-3"></i>Social Hub
+                    </h1>
+                    <p class="page-subtitle">Connect with fellow gospel movie enthusiasts and discover new content together</p>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#discoverModal">
+                        <i class="fas fa-user-plus me-2"></i>Discover People
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <!-- Activity Feed -->
+            <div class="col-lg-8">
+                <div class="activity-feed">
+                    <div class="feed-header">
+                        <h3><i class="fas fa-stream me-2"></i>Activity Feed</h3>
+                        <div class="feed-filters">
+                            <select class="form-select" id="feedFilter">
+                                <option value="all">All Activities</option>
+                                <option value="watched">Movies Watched</option>
+                                <option value="rated">Ratings</option>
+                                <option value="reviewed">Reviews</option>
+                                <option value="added_to_watchlist">Watchlist Additions</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div id="activityContainer" class="activity-container">
+                        <!-- Activities will be loaded here -->
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <button id="loadMoreActivities" class="btn btn-outline-primary" style="display: none;">
+                            <i class="fas fa-refresh me-2"></i>Load More Activities
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- User Stats Card -->
+                <div class="social-card mb-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-chart-line me-2"></i>Your Stats</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-number" id="followersCount">0</div>
+                                <div class="stat-label">Followers</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number" id="followingCount">0</div>
+                                <div class="stat-label">Following</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number" id="reviewsCount">0</div>
+                                <div class="stat-label">Reviews</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number" id="watchedCount">0</div>
+                                <div class="stat-label">Movies Watched</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trending Users -->
+                <div class="social-card mb-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-fire me-2"></i>Active Users</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="trendingUsers">
+                            <!-- Trending users will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Reviews -->
+                <div class="social-card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-star me-2"></i>Latest Reviews</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="recentReviews">
+                            <!-- Recent reviews will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Discover Users Modal -->
+<div class="modal fade" id="discoverModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Discover People to Follow</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="discover-tabs">
+                    <ul class="nav nav-tabs" id="discoverTabs">
+                        <li class="nav-item">
+                            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#suggested">
+                                <i class="fas fa-magic me-1"></i>Suggested
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#search">
+                                <i class="fas fa-search me-1"></i>Search
+                            </button>
+                        </li>
+                    </ul>
+                    
+                    <div class="tab-content mt-3">
+                        <div class="tab-pane fade show active" id="suggested">
+                            <p class="text-muted mb-3">Based on your movie preferences and viewing history</p>
+                            <div id="suggestedUsers">
+                                <!-- Suggested users will be loaded here -->
+                            </div>
+                        </div>
+                        
+                        <div class="tab-pane fade" id="search">
+                            <div class="search-form mb-3">
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="userSearch" 
+                                           placeholder="Search for users by name or username...">
+                                    <button class="btn btn-outline-secondary" type="button" id="searchUsers">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="searchResults">
+                                <!-- Search results will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- User Profile Modal -->
+<div class="modal fade" id="userProfileModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="profileModalTitle">User Profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="profileModalBody">
+                <!-- Profile content will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.social-header {
+    background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+    padding: 3rem 0 2rem;
+    margin-bottom: 2rem;
+}
+
+.page-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    background: var(--gradient-gold);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+}
+
+.page-subtitle {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    margin-bottom: 0;
+}
+
+.social-card {
+    background: var(--secondary-color);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+}
+
+.social-card .card-header {
+    background: rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 1rem 1.5rem;
+}
+
+.social-card .card-header h5 {
+    margin: 0;
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.social-card .card-body {
+    padding: 1.5rem;
+}
+
+.feed-header {
+    display: flex;
+    justify-content: between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.feed-header h3 {
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.feed-filters select {
+    background: var(--secondary-color);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: var(--text-primary);
+    width: auto;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.stat-item {
+    text-align: center;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent-color);
+    display: block;
+}
+
+.stat-label {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-top: 0.25rem;
+}
+
+.activity-item {
+    background: var(--secondary-color);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+}
+
+.activity-item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-medium);
+}
+
+.activity-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.activity-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--gradient-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    margin-right: 1rem;
+}
+
+.activity-user {
+    flex: 1;
+}
+
+.activity-user-name {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.activity-time {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.activity-content {
+    margin-bottom: 1rem;
+}
+
+.activity-movie {
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-top: 1rem;
+}
+
+.activity-movie-poster {
+    width: 60px;
+    height: 90px;
+    border-radius: 6px;
+    object-fit: cover;
+    margin-right: 1rem;
+}
+
+.activity-movie-info h6 {
+    color: var(--text-primary);
+    margin: 0 0 0.25rem 0;
+}
+
+.activity-movie-meta {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.activity-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.activity-action {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.activity-action:hover {
+    color: var(--accent-color);
+}
+
+.activity-action.liked {
+    color: var(--accent-color);
+}
+
+.user-card {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    transition: all 0.3s ease;
+}
+
+.user-card:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.user-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: var(--gradient-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    margin-right: 1rem;
+}
+
+.user-info {
+    flex: 1;
+}
+
+.user-name {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 0.25rem 0;
+}
+
+.user-meta {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.follow-btn {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+}
+
+.review-card-mini {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.review-header-mini {
+    display: flex;
+    justify-content: between;
+    align-items: start;
+    margin-bottom: 0.5rem;
+}
+
+.review-title-mini {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+.review-rating-mini {
+    color: var(--warning-color);
+    font-size: 0.8rem;
+}
+
+.review-content-mini {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
+.discover-tabs .nav-tabs {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.discover-tabs .nav-link {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    padding: 0.75rem 1rem;
+}
+
+.discover-tabs .nav-link.active {
+    color: var(--accent-color);
+    border-bottom: 2px solid var(--accent-color);
+}
+
+@media (max-width: 768px) {
+    .page-title {
+        font-size: 2rem;
+    }
+    
+    .feed-header {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: stretch;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+    
+    .activity-movie {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .activity-movie-poster {
+        margin: 0 0 1rem 0;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let currentPage = 1;
+    let currentFilter = 'all';
+    
+    // Load initial data
+    loadActivityFeed();
+    loadUserStats();
+    loadTrendingUsers();
+    loadRecentReviews();
+    
+    // Event listeners
+    document.getElementById('feedFilter').addEventListener('change', function() {
+        currentFilter = this.value;
+        currentPage = 1;
+        loadActivityFeed(true);
+    });
+    
+    document.getElementById('loadMoreActivities').addEventListener('click', function() {
+        currentPage++;
+        loadActivityFeed();
+    });
+    
+    // Discover modal events
+    document.getElementById('discoverModal').addEventListener('shown.bs.modal', function() {
+        loadSuggestedUsers();
+    });
+    
+    document.getElementById('searchUsers').addEventListener('click', searchUsers);
+    document.getElementById('userSearch').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            searchUsers();
+        }
+    });
+    
+    function loadActivityFeed(reset = false) {
+        if (reset) {
+            document.getElementById('activityContainer').innerHTML = '';
+        }
+        
+        const params = new URLSearchParams({
+            page: currentPage,
+            filter: currentFilter
+        });
+        
+        fetch(`/api/activity_feed?${params}`)
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('activityContainer');
+                
+                if (data.activities.length === 0 && currentPage === 1) {
+                    container.innerHTML = `
+                        <div class="text-center py-5">
+                            <i class="fas fa-stream fa-3x text-muted mb-3"></i>
+                            <h4>No activities yet</h4>
+                            <p class="text-muted">Follow some users to see their activities here!</p>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#discoverModal">
+                                <i class="fas fa-user-plus me-2"></i>Discover People
+                            </button>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                data.activities.forEach(activity => {
+                    const activityElement = createActivityElement(activity);
+                    container.appendChild(activityElement);
+                });
+                
+                // Show/hide load more button
+                const loadMoreBtn = document.getElementById('loadMoreActivities');
+                if (data.has_next) {
+                    loadMoreBtn.style.display = 'block';
+                } else {
+                    loadMoreBtn.style.display = 'none';
+                }
+            })
+            .catch(error => {
+                console.error('Error loading activity feed:', error);
+            });
+    }
+    
+    function createActivityElement(activity) {
+        const div = document.createElement('div');
+        div.className = 'activity-item';
+        
+        const userInitials = `${activity.user.first_name[0]}${activity.user.last_name[0]}`;
+        const activityText = getActivityText(activity);
+        
+        div.innerHTML = `
+            <div class="activity-header">
+                <div class="activity-avatar">${userInitials}</div>
+                <div class="activity-user">
+                    <h6 class="activity-user-name">${activity.user.first_name} ${activity.user.last_name}</h6>
+                    <div class="activity-time">${activity.created_at}</div>
+                </div>
+            </div>
+            <div class="activity-content">
+                <p>${activityText}</p>
+                ${activity.movie ? createMovieCard(activity.movie) : ''}
+                ${activity.review ? createReviewPreview(activity.review) : ''}
+            </div>
+            <div class="activity-actions">
+                <button class="activity-action like-btn" data-activity-id="${activity.id}">
+                    <i class="fas fa-heart me-1"></i>${activity.likes_count} likes
+                </button>
+                <button class="activity-action" onclick="viewUserProfile(${activity.user.id})">
+                    <i class="fas fa-user me-1"></i>View Profile
+                </button>
+            </div>
+        `;
+        
+        return div;
+    }
+    
+    function getActivityText(activity) {
+        switch(activity.type) {
+            case 'watched':
+                return 'watched a movie';
+            case 'rated':
+                return `rated a movie ${activity.rating_value} stars`;
+            case 'reviewed':
+                return 'wrote a review';
+            case 'added_to_watchlist':
+                return 'added a movie to their watchlist';
+            default:
+                return 'had some activity';
+        }
+    }
+    
+    function createMovieCard(movie) {
+        return `
+            <div class="activity-movie" onclick="window.location.href='/movie/${movie.id}'">
+                <img src="${movie.thumbnail || '/static/images/default-movie.jpg'}" 
+                     alt="${movie.title}" class="activity-movie-poster">
+                <div class="activity-movie-info">
+                    <h6>${movie.title}</h6>
+                    <div class="activity-movie-meta">Click to view details</div>
+                </div>
+            </div>
+        `;
+    }
+    
+    function createReviewPreview(review) {
+        return `
+            <div class="review-preview">
+                <h6>"${review.title}"</h6>
+                <p class="text-muted">${review.content}</p>
+            </div>
+        `;
+    }
+    
+    function loadUserStats() {
+        fetch(`/api/user_profile/{{ current_user.id }}`)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('followersCount').textContent = data.stats.followers_count;
+                document.getElementById('followingCount').textContent = data.stats.following_count;
+                document.getElementById('reviewsCount').textContent = data.stats.reviews_count;
+                document.getElementById('watchedCount').textContent = data.stats.movies_watched;
+            })
+            .catch(error => {
+                console.error('Error loading user stats:', error);
+            });
+    }
+    
+    function loadTrendingUsers() {
+        // For now, we'll show suggested users
+        fetch('/api/discover_users')
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('trendingUsers');
+                
+                if (data.users.length === 0) {
+                    container.innerHTML = '<p class="text-muted text-center">No users to show yet</p>';
+                    return;
+                }
+                
+                container.innerHTML = '';
+                data.users.slice(0, 3).forEach(user => {
+                    const userElement = createUserCard(user, true);
+                    container.appendChild(userElement);
+                });
+            })
+            .catch(error => {
+                console.error('Error loading trending users:', error);
+            });
+    }
+    
+    function loadRecentReviews() {
+        // This would typically load recent reviews from followed users
+        // For now, we'll show a placeholder
+        const container = document.getElementById('recentReviews');
+        container.innerHTML = '<p class="text-muted text-center">No recent reviews to show</p>';
+    }
+    
+    function loadSuggestedUsers() {
+        fetch('/api/discover_users')
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('suggestedUsers');
+                
+                if (data.users.length === 0) {
+                    container.innerHTML = '<p class="text-muted text-center">No suggestions available. Try watching more movies!</p>';
+                    return;
+                }
+                
+                container.innerHTML = '';
+                data.users.forEach(user => {
+                    const userElement = createUserCard(user);
+                    container.appendChild(userElement);
+                });
+            })
+            .catch(error => {
+                console.error('Error loading suggested users:', error);
+            });
+    }
+    
+    function createUserCard(user, mini = false) {
+        const div = document.createElement('div');
+        div.className = mini ? 'user-card-mini' : 'user-card';
+        
+        const userInitials = `${user.first_name[0]}${user.last_name[0]}`;
+        
+        div.innerHTML = `
+            <div class="user-avatar">${userInitials}</div>
+            <div class="user-info">
+                <h6 class="user-name">${user.first_name} ${user.last_name}</h6>
+                <div class="user-meta">
+                    @${user.username} • ${user.followers_count} followers
+                    ${user.common_movies ? ` • ${user.common_movies} movies in common` : ''}
+                </div>
+            </div>
+            <button class="btn btn-primary btn-sm follow-btn" onclick="followUser(${user.id}, this)">
+                <i class="fas fa-user-plus me-1"></i>Follow
+            </button>
+        `;
+        
+        return div;
+    }
+    
+    function searchUsers() {
+        const query = document.getElementById('userSearch').value.trim();
+        if (!query) return;
+        
+        // This would implement user search
+        document.getElementById('searchResults').innerHTML = '<p class="text-muted text-center">Search functionality coming soon!</p>';
+    }
+    
+    // Global functions
+    window.followUser = function(userId, button) {
+        fetch('/api/follow_user', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                user_id: userId
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'followed') {
+                button.innerHTML = '<i class="fas fa-user-check me-1"></i>Following';
+                button.classList.remove('btn-primary');
+                button.classList.add('btn-success');
+            } else if (data.status === 'unfollowed') {
+                button.innerHTML = '<i class="fas fa-user-plus me-1"></i>Follow';
+                button.classList.remove('btn-success');
+                button.classList.add('btn-primary');
+            }
+            
+            // Refresh stats
+            loadUserStats();
+        })
+        .catch(error => {
+            console.error('Error following user:', error);
+        });
+    };
+    
+    window.viewUserProfile = function(userId) {
+        fetch(`/api/user_profile/${userId}`)
+            .then(response => response.json())
+            .then(data => {
+                const modal = new bootstrap.Modal(document.getElementById('userProfileModal'));
+                document.getElementById('profileModalTitle').textContent = `${data.user.first_name} ${data.user.last_name}`;
+                
+                const followButton = data.is_following ? 
+                    `<button class="btn btn-success" onclick="followUser(${userId}, this)">
+                        <i class="fas fa-user-check me-1"></i>Following
+                    </button>` :
+                    `<button class="btn btn-primary" onclick="followUser(${userId}, this)">
+                        <i class="fas fa-user-plus me-1"></i>Follow
+                    </button>`;
+                
+                document.getElementById('profileModalBody').innerHTML = `
+                    <div class="profile-header">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="user-avatar me-3">${data.user.first_name[0]}${data.user.last_name[0]}</div>
+                            <div class="flex-grow-1">
+                                <h4>${data.user.first_name} ${data.user.last_name}</h4>
+                                <p class="text-muted">@${data.user.username} • Member since ${data.user.created_at}</p>
+                            </div>
+                            ${followButton}
+                        </div>
+                        
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-number">${data.stats.followers_count}</div>
+                                <div class="stat-label">Followers</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">${data.stats.following_count}</div>
+                                <div class="stat-label">Following</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">${data.stats.movies_watched}</div>
+                                <div class="stat-label">Movies Watched</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">${data.stats.reviews_count}</div>
+                                <div class="stat-label">Reviews</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                modal.show();
+            })
+            .catch(error => {
+                console.error('Error loading user profile:', error);
+            });
+    };
+    
+    // Activity actions
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('.like-btn')) {
+            const button = e.target.closest('.like-btn');
+            const activityId = button.dataset.activityId;
+            
+            fetch('/api/like_activity', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    activity_id: activityId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'liked') {
+                    button.classList.add('liked');
+                } else {
+                    button.classList.remove('liked');
+                }
+                
+                // Update like count (simplified)
+                const currentCount = parseInt(button.textContent.match(/\d+/)[0]);
+                const newCount = data.status === 'liked' ? currentCount + 1 : currentCount - 1;
+                button.innerHTML = `<i class="fas fa-heart me-1"></i>${newCount} likes`;
+            })
+            .catch(error => {
+                console.error('Error liking activity:', error);
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

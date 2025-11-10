@@ -1,0 +1,651 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up - Gospel Movies{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center" style="min-height: 80vh;">
+        <div class="col-md-8 col-lg-6">
+            <div class="auth-card">
+                <div class="text-center mb-4">
+                    <h1 class="auth-title">Join Gospel Movies</h1>
+                    <p class="auth-subtitle">Create your account and start your spiritual journey today</p>
+                </div>
+
+                <form method="POST" id="registerForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="first_name" class="form-label">First Name</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-end-0">
+                                    <i class="fas fa-user text-muted"></i>
+                                </span>
+                                <input type="text" 
+                                       class="form-control border-start-0" 
+                                       id="first_name" 
+                                       name="first_name" 
+                                       placeholder="Enter your first name"
+                                       required>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="last_name" class="form-label">Last Name</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-end-0">
+                                    <i class="fas fa-user text-muted"></i>
+                                </span>
+                                <input type="text" 
+                                       class="form-control border-start-0" 
+                                       id="last_name" 
+                                       name="last_name" 
+                                       placeholder="Enter your last name"
+                                       required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0">
+                                <i class="fas fa-at text-muted"></i>
+                            </span>
+                            <input type="text" 
+                                   class="form-control border-start-0" 
+                                   id="username" 
+                                   name="username" 
+                                   placeholder="Choose a unique username"
+                                   required>
+                        </div>
+                        <div class="form-text">Username must be 3-20 characters long and contain only letters, numbers, and underscores.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0">
+                                <i class="fas fa-envelope text-muted"></i>
+                            </span>
+                            <input type="email" 
+                                   class="form-control border-start-0" 
+                                   id="email" 
+                                   name="email" 
+                                   placeholder="Enter your email address"
+                                   required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0">
+                                <i class="fas fa-lock text-muted"></i>
+                            </span>
+                            <input type="password" 
+                                   class="form-control border-start-0" 
+                                   id="password" 
+                                   name="password" 
+                                   placeholder="Create a strong password"
+                                   required>
+                            <button class="btn btn-outline-secondary" 
+                                    type="button" 
+                                    id="togglePassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="password-strength mt-2">
+                            <div class="progress" style="height: 4px;">
+                                <div class="progress-bar" id="passwordStrengthBar"></div>
+                            </div>
+                            <small class="form-text" id="passwordStrengthText">Password strength: <span id="strengthLevel">Weak</span></small>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="confirm_password" class="form-label">Confirm Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0">
+                                <i class="fas fa-lock text-muted"></i>
+                            </span>
+                            <input type="password" 
+                                   class="form-control border-start-0" 
+                                   id="confirm_password" 
+                                   name="confirm_password" 
+                                   placeholder="Confirm your password"
+                                   required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="subscription_tier" class="form-label">Choose Your Plan</label>
+                        <select class="form-select" id="subscription_tier" name="subscription_tier">
+                            <option value="free" selected>Free Plan - 480p Quality</option>
+                            <option value="basic">Basic Plan - 720p Quality ($9.99/month)</option>
+                            <option value="premium">Premium Plan - 1080p Quality ($14.99/month)</option>
+                            <option value="family">Family Plan - 4K Quality ($19.99/month)</option>
+                        </select>
+                        <div class="form-text">You can upgrade or downgrade your plan anytime.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" 
+                                   type="checkbox" 
+                                   id="terms" 
+                                   name="terms"
+                                   required>
+                            <label class="form-check-label" for="terms">
+                                I agree to the <a href="#" class="auth-link">Terms of Service</a> and 
+                                <a href="#" class="auth-link">Privacy Policy</a>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" 
+                                   type="checkbox" 
+                                   id="newsletter" 
+                                   name="newsletter">
+                            <label class="form-check-label" for="newsletter">
+                                Send me updates about new movies and special offers
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-custom w-100 mb-3">
+                        <i class="fas fa-user-plus me-2"></i>Create Account
+                        <span class="loading d-none"></span>
+                    </button>
+                </form>
+
+                <div class="divider">
+                    <span>or</span>
+                </div>
+
+                <div class="social-login">
+                    <button class="btn btn-social btn-google w-100 mb-2">
+                        <i class="fab fa-google me-2"></i>Sign up with Google
+                    </button>
+                    <button class="btn btn-social btn-facebook w-100 mb-3">
+                        <i class="fab fa-facebook-f me-2"></i>Sign up with Facebook
+                    </button>
+                </div>
+
+                <div class="text-center">
+                    <p class="mb-0">Already have an account? 
+                        <a href="{{ url_for('login') }}" class="auth-link fw-bold">Sign in here</a>
+                    </p>
+                </div>
+
+                <!-- Plan Comparison -->
+                <div class="plan-comparison mt-4">
+                    <h6 class="text-center mb-3">Plan Comparison</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Feature</th>
+                                    <th class="text-center">Free</th>
+                                    <th class="text-center">Basic</th>
+                                    <th class="text-center">Premium</th>
+                                    <th class="text-center">Family</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Video Quality</td>
+                                    <td class="text-center">480p</td>
+                                    <td class="text-center">720p</td>
+                                    <td class="text-center">1080p</td>
+                                    <td class="text-center">4K</td>
+                                </tr>
+                                <tr>
+                                    <td>Devices</td>
+                                    <td class="text-center">1</td>
+                                    <td class="text-center">2</td>
+                                    <td class="text-center">3</td>
+                                    <td class="text-center">5</td>
+                                </tr>
+                                <tr>
+                                    <td>Offline Downloads</td>
+                                    <td class="text-center"><i class="fas fa-times text-danger"></i></td>
+                                    <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                                    <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                                    <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-card {
+        background: var(--secondary-color);
+        border-radius: 16px;
+        padding: 3rem;
+        box-shadow: var(--shadow-heavy);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        margin-top: 2rem;
+    }
+
+    .auth-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: var(--gradient-gold);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+    }
+
+    .auth-subtitle {
+        color: var(--text-secondary);
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+    }
+
+    .form-label {
+        color: var(--text-primary);
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control, .form-select {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        color: var(--text-primary);
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.1);
+        color: var(--text-primary);
+    }
+
+    .form-control::placeholder {
+        color: var(--text-muted);
+    }
+
+    .form-select option {
+        background: var(--secondary-color);
+        color: var(--text-primary);
+    }
+
+    .input-group-text {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: var(--text-muted);
+    }
+
+    .form-text {
+        color: var(--text-muted);
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+
+    .form-check-input {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .form-check-input:checked {
+        background: var(--accent-color);
+        border-color: var(--accent-color);
+    }
+
+    .form-check-label {
+        color: var(--text-secondary);
+    }
+
+    .auth-link {
+        color: var(--accent-color);
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+    .auth-link:hover {
+        color: #b8070f;
+        text-decoration: underline;
+    }
+
+    .password-strength {
+        margin-top: 0.5rem;
+    }
+
+    .password-strength .progress {
+        background: rgba(255, 255, 255, 0.1);
+        height: 4px;
+        border-radius: 2px;
+    }
+
+    .password-strength .progress-bar {
+        transition: all 0.3s ease;
+    }
+
+    .strength-weak { background: var(--accent-color); }
+    .strength-fair { background: var(--warning-color); }
+    .strength-good { background: #17a2b8; }
+    .strength-strong { background: var(--success-color); }
+
+    .divider {
+        position: relative;
+        text-align: center;
+        margin: 2rem 0;
+    }
+
+    .divider::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .divider span {
+        background: var(--secondary-color);
+        color: var(--text-muted);
+        padding: 0 1rem;
+        font-size: 0.9rem;
+    }
+
+    .btn-social {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: var(--text-primary);
+        font-weight: 500;
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-social:hover {
+        background: rgba(255, 255, 255, 0.15);
+        color: var(--text-primary);
+        transform: translateY(-1px);
+    }
+
+    .btn-google:hover {
+        background: rgba(219, 68, 55, 0.1);
+        border-color: #db4437;
+    }
+
+    .btn-facebook:hover {
+        background: rgba(66, 103, 178, 0.1);
+        border-color: #4267B2;
+    }
+
+    .plan-comparison {
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 1.5rem;
+    }
+
+    .plan-comparison .table {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+    }
+
+    .plan-comparison .table th {
+        color: var(--text-primary);
+        border-color: rgba(255, 255, 255, 0.1);
+        font-weight: 600;
+    }
+
+    .plan-comparison .table td {
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    @media (max-width: 768px) {
+        .auth-card {
+            padding: 2rem 1.5rem;
+            margin: 1rem;
+        }
+
+        .auth-title {
+            font-size: 2rem;
+        }
+    }
+
+    /* Form validation styles */
+    .form-control.is-invalid, .form-select.is-invalid {
+        border-color: var(--accent-color);
+        background: rgba(229, 9, 20, 0.1);
+    }
+
+    .form-control.is-valid, .form-select.is-valid {
+        border-color: var(--success-color);
+        background: rgba(70, 211, 105, 0.1);
+    }
+
+    .invalid-feedback {
+        color: var(--accent-color);
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+
+    .valid-feedback {
+        color: var(--success-color);
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('registerForm');
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const loading = submitBtn.querySelector('.loading');
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirm_password');
+        const strengthBar = document.getElementById('passwordStrengthBar');
+        const strengthText = document.getElementById('strengthLevel');
+
+        // Password visibility toggle
+        togglePassword.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            
+            const icon = this.querySelector('i');
+            icon.classList.toggle('fa-eye');
+            icon.classList.toggle('fa-eye-slash');
+        });
+
+        // Password strength checker
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            const strength = calculatePasswordStrength(password);
+            updatePasswordStrength(strength);
+        });
+
+        // Password confirmation checker
+        confirmPasswordInput.addEventListener('input', function() {
+            const password = passwordInput.value;
+            const confirmPassword = this.value;
+            
+            if (confirmPassword && password !== confirmPassword) {
+                showInputError(this, 'Passwords do not match');
+            } else if (confirmPassword && password === confirmPassword) {
+                showInputSuccess(this);
+            }
+        });
+
+        // Username validation
+        document.getElementById('username').addEventListener('input', function() {
+            const username = this.value;
+            const usernameRegex = /^[a-zA-Z0-9_]{3,20}$/;
+            
+            if (username && !usernameRegex.test(username)) {
+                showInputError(this, 'Username must be 3-20 characters and contain only letters, numbers, and underscores');
+            } else if (username && usernameRegex.test(username)) {
+                showInputSuccess(this);
+            }
+        });
+
+        // Email validation
+        document.getElementById('email').addEventListener('input', function() {
+            const email = this.value;
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (email && !emailRegex.test(email)) {
+                showInputError(this, 'Please enter a valid email address');
+            } else if (email && emailRegex.test(email)) {
+                showInputSuccess(this);
+            }
+        });
+
+        // Form submission
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Validate all fields
+            if (!validateForm()) {
+                return;
+            }
+            
+            // Show loading state
+            submitBtn.disabled = true;
+            loading.classList.remove('d-none');
+            
+            // Submit form
+            const formData = new FormData(form);
+            
+            fetch(form.action || window.location.pathname, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (response.redirected) {
+                    window.location.href = response.url;
+                } else {
+                    return response.text();
+                }
+            })
+            .then(html => {
+                if (html) {
+                    // If we get HTML back, there was an error
+                    document.open();
+                    document.write(html);
+                    document.close();
+                }
+            })
+            .catch(error => {
+                console.error('Registration error:', error);
+                showNotification('Registration failed. Please try again.', 'error');
+            })
+            .finally(() => {
+                // Hide loading state
+                submitBtn.disabled = false;
+                loading.classList.add('d-none');
+            });
+        });
+
+        function calculatePasswordStrength(password) {
+            let score = 0;
+            
+            if (password.length >= 8) score += 1;
+            if (password.length >= 12) score += 1;
+            if (/[a-z]/.test(password)) score += 1;
+            if (/[A-Z]/.test(password)) score += 1;
+            if (/[0-9]/.test(password)) score += 1;
+            if (/[^A-Za-z0-9]/.test(password)) score += 1;
+            
+            return score;
+        }
+
+        function updatePasswordStrength(score) {
+            const levels = [
+                { text: 'Very Weak', class: 'strength-weak', width: '20%' },
+                { text: 'Weak', class: 'strength-weak', width: '30%' },
+                { text: 'Fair', class: 'strength-fair', width: '50%' },
+                { text: 'Good', class: 'strength-good', width: '70%' },
+                { text: 'Strong', class: 'strength-strong', width: '85%' },
+                { text: 'Very Strong', class: 'strength-strong', width: '100%' }
+            ];
+            
+            const level = levels[Math.min(score, 5)];
+            
+            strengthBar.className = `progress-bar ${level.class}`;
+            strengthBar.style.width = level.width;
+            strengthText.textContent = level.text;
+        }
+
+        function validateForm() {
+            let isValid = true;
+            const requiredFields = form.querySelectorAll('input[required], select[required]');
+            
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    showInputError(field, 'This field is required');
+                    isValid = false;
+                }
+            });
+            
+            // Check password match
+            if (passwordInput.value !== confirmPasswordInput.value) {
+                showInputError(confirmPasswordInput, 'Passwords do not match');
+                isValid = false;
+            }
+            
+            // Check terms acceptance
+            if (!document.getElementById('terms').checked) {
+                showNotification('Please accept the Terms of Service and Privacy Policy', 'error');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+
+        function showInputError(input, message) {
+            input.classList.remove('is-valid');
+            input.classList.add('is-invalid');
+            
+            let feedback = input.parentNode.parentNode.querySelector('.invalid-feedback');
+            if (!feedback) {
+                feedback = document.createElement('div');
+                feedback.className = 'invalid-feedback';
+                input.parentNode.parentNode.appendChild(feedback);
+            }
+            feedback.textContent = message;
+        }
+
+        function showInputSuccess(input) {
+            input.classList.remove('is-invalid');
+            input.classList.add('is-valid');
+            
+            const feedback = input.parentNode.parentNode.querySelector('.invalid-feedback');
+            if (feedback) {
+                feedback.remove();
+            }
+        }
+
+        // Social login buttons (placeholder functionality)
+        document.querySelectorAll('.btn-social').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const provider = this.textContent.includes('Google') ? 'Google' : 'Facebook';
+                showNotification(`${provider} registration coming soon!`, 'info');
+            });
+        });
+
+        // Auto-focus first input
+        const firstInput = form.querySelector('input');
+        if (firstInput) {
+            firstInput.focus();
+        }
+    });
+</script>
+{% endblock %}

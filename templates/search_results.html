@@ -1,0 +1,523 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results - Gospel Movies{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Search Header -->
+    <div class="search-header mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="page-title">
+                    <i class="fas fa-search me-3"></i>Search Results
+                </h1>
+                {% if query %}
+                <p class="search-query">
+                    Results for "<strong>{{ query }}</strong>"
+                    {% if genre %} in <strong>{{ genre }}</strong>{% endif %}
+                    {% if year %} from <strong>{{ year }}</strong>{% endif %}
+                </p>
+                {% endif %}
+                <p class="results-count">{{ results|length }} movie{{ 's' if results|length != 1 else '' }} found</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <button class="btn btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#advancedFilters">
+                    <i class="fas fa-filter me-2"></i>Advanced Filters
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Advanced Filters -->
+    <div class="collapse mb-4" id="advancedFilters">
+        <div class="filters-card">
+            <form method="GET" action="{{ url_for('search') }}" id="searchForm">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="searchQuery" class="form-label">Search Term</label>
+                        <input type="text" class="form-control" id="searchQuery" name="q" 
+                               value="{{ query or '' }}" placeholder="Movie title, director, cast...">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="genreFilter" class="form-label">Genre</label>
+                        <select class="form-select" id="genreFilter" name="genre">
+                            <option value="">All Genres</option>
+                            <option value="Drama" {% if genre == 'Drama' %}selected{% endif %}>Drama</option>
+                            <option value="Documentary" {% if genre == 'Documentary' %}selected{% endif %}>Documentary</option>
+                            <option value="Family" {% if genre == 'Family' %}selected{% endif %}>Family</option>
+                            <option value="Biography" {% if genre == 'Biography' %}selected{% endif %}>Biography</option>
+                            <option value="Music" {% if genre == 'Music' %}selected{% endif %}>Music</option>
+                            <option value="Historical" {% if genre == 'Historical' %}selected{% endif %}>Historical</option>
+                            <option value="Adventure" {% if genre == 'Adventure' %}selected{% endif %}>Adventure</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="yearFilter" class="form-label">Release Year</label>
+                        <select class="form-select" id="yearFilter" name="year">
+                            <option value="">Any Year</option>
+                            {% for y in range(2024, 1999, -1) %}
+                            <option value="{{ y }}" {% if year and year|int == y %}selected{% endif %}>{{ y }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label class="form-label">&nbsp;</label>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary-custom">
+                                <i class="fas fa-search me-1"></i>Search
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Additional Filters -->
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label for="sortBy" class="form-label">Sort By</label>
+                        <select class="form-select" id="sortBy" name="sort">
+                            <option value="relevance">Relevance</option>
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="rating">Highest Rated</option>
+                            <option value="popular">Most Popular</option>
+                            <option value="title">Title A-Z</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="durationFilter" class="form-label">Duration</label>
+                        <select class="form-select" id="durationFilter" name="duration">
+                            <option value="">Any Duration</option>
+                            <option value="short">Short (< 90 min)</option>
+                            <option value="medium">Medium (90-120 min)</option>
+                            <option value="long">Long (> 120 min)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="ratingFilter" class="form-label">Minimum Rating</label>
+                        <select class="form-select" id="ratingFilter" name="min_rating">
+                            <option value="">Any Rating</option>
+                            <option value="4.5">4.5+ Stars</option>
+                            <option value="4.0">4.0+ Stars</option>
+                            <option value="3.5">3.5+ Stars</option>
+                            <option value="3.0">3.0+ Stars</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Features</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="featuredOnly" name="featured">
+                            <label class="form-check-label" for="featuredOnly">
+                                <i class="fas fa-star text-warning me-1"></i>Featured Only
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="trendingOnly" name="trending">
+                            <label class="form-check-label" for="trendingOnly">
+                                <i class="fas fa-fire text-danger me-1"></i>Trending Only
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Search Results -->
+    {% if results %}
+    <div class="search-results">
+        <div class="row">
+            {% for movie in results %}
+            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="movie-card">
+                    <div class="movie-poster">
+                        <img src="{{ movie.thumbnail or '/static/images/default-movie.jpg' }}" 
+                             alt="{{ movie.title }}" 
+                             class="poster-image"
+                             loading="lazy">
+                        
+                        <!-- Overlay -->
+                        <div class="movie-overlay">
+                            <div class="overlay-content">
+                                <button class="btn btn-primary-custom btn-sm play-btn" 
+                                        onclick="window.location.href='{{ url_for('watch_movie', movie_id=movie.id) }}'">
+                                    <i class="fas fa-play me-1"></i>Play
+                                </button>
+                                <button class="btn btn-outline-light btn-sm" 
+                                        onclick="addToWatchlist({{ movie.id }})">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Badges -->
+                        <div class="movie-badges">
+                            {% if movie.is_featured %}
+                            <span class="badge badge-featured">
+                                <i class="fas fa-star"></i>
+                            </span>
+                            {% endif %}
+                            {% if movie.is_trending %}
+                            <span class="badge badge-trending">
+                                <i class="fas fa-fire"></i>
+                            </span>
+                            {% endif %}
+                            <span class="badge badge-duration">{{ movie.duration }}m</span>
+                        </div>
+
+                        <!-- Quality Badge -->
+                        <div class="quality-badge">
+                            {% set qualities = movie.get_available_qualities() %}
+                            {% if '4k' in qualities %}
+                            <span class="quality-4k">4K</span>
+                            {% elif '1080p' in qualities %}
+                            <span class="quality-hd">HD</span>
+                            {% else %}
+                            <span class="quality-sd">SD</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="movie-info">
+                        <h5 class="movie-title">{{ movie.title }}</h5>
+                        <div class="movie-meta">
+                            <span class="year">{{ movie.release_year }}</span>
+                            <span class="separator">•</span>
+                            <span class="genre">{{ movie.genre }}</span>
+                            {% if movie.app_rating > 0 %}
+                            <span class="separator">•</span>
+                            <span class="rating">
+                                <i class="fas fa-star text-warning"></i>
+                                {{ "%.1f"|format(movie.app_rating) }}
+                            </span>
+                            {% endif %}
+                        </div>
+                        <p class="movie-description">{{ movie.description[:100] }}{% if movie.description|length > 100 %}...{% endif %}</p>
+                        
+                        <!-- Similar Movies Button -->
+                        <button class="btn btn-sm btn-outline-secondary mt-2" 
+                                onclick="showSimilarMovies({{ movie.id }})">
+                            <i class="fas fa-search-plus me-1"></i>Find Similar
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <!-- No Results -->
+    <div class="no-results">
+        <div class="text-center py-5">
+            <i class="fas fa-search fa-4x text-muted mb-4"></i>
+            <h4>No movies found</h4>
+            {% if query or genre or year %}
+            <p class="text-muted mb-4">
+                Try adjusting your search criteria or browse our full collection.
+            </p>
+            <button class="btn btn-outline-secondary me-3" onclick="clearFilters()">
+                <i class="fas fa-times me-2"></i>Clear Filters
+            </button>
+            {% else %}
+            <p class="text-muted mb-4">
+                Start your search to discover amazing gospel movies.
+            </p>
+            {% endif %}
+            <a href="{{ url_for('movies') }}" class="btn btn-primary-custom">
+                <i class="fas fa-film me-2"></i>Browse All Movies
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Search Suggestions -->
+    {% if not results and query %}
+    <div class="search-suggestions mt-4">
+        <h5>Search Suggestions:</h5>
+        <div class="suggestion-tags">
+            <span class="suggestion-tag" onclick="searchSuggestion('faith')">faith</span>
+            <span class="suggestion-tag" onclick="searchSuggestion('redemption')">redemption</span>
+            <span class="suggestion-tag" onclick="searchSuggestion('miracle')">miracle</span>
+            <span class="suggestion-tag" onclick="searchSuggestion('prayer')">prayer</span>
+            <span class="suggestion-tag" onclick="searchSuggestion('family')">family</span>
+            <span class="suggestion-tag" onclick="searchSuggestion('hope')">hope</span>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Similar Movies Modal -->
+<div class="modal fade" id="similarMoviesModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Movies Similar to <span id="similarMovieTitle"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="similar-movies-grid" id="similarMoviesGrid">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .search-header {
+        padding: 2rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: var(--gradient-gold);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+    }
+
+    .search-query {
+        color: var(--text-secondary);
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .results-count {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+    }
+
+    .filters-card {
+        background: var(--secondary-color);
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: var(--shadow-medium);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .form-label {
+        color: var(--text-primary);
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control, .form-select {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        color: var(--text-primary);
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.1);
+        color: var(--text-primary);
+    }
+
+    .form-select option {
+        background: var(--secondary-color);
+        color: var(--text-primary);
+    }
+
+    .form-check-input {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .form-check-input:checked {
+        background: var(--accent-color);
+        border-color: var(--accent-color);
+    }
+
+    .form-check-label {
+        color: var(--text-secondary);
+    }
+
+    .no-results {
+        min-height: 50vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .search-suggestions {
+        background: var(--secondary-color);
+        border-radius: 12px;
+        padding: 1.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .search-suggestions h5 {
+        color: var(--text-primary);
+        margin-bottom: 1rem;
+    }
+
+    .suggestion-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .suggestion-tag {
+        background: rgba(229, 9, 20, 0.1);
+        color: var(--accent-color);
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(229, 9, 20, 0.3);
+    }
+
+    .suggestion-tag:hover {
+        background: var(--accent-color);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .similar-movies-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 1rem;
+    }
+
+    .similar-movie-item {
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        padding: 1rem;
+        border-radius: 8px;
+    }
+
+    .similar-movie-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+        transform: translateY(-4px);
+    }
+
+    .similar-movie-item img {
+        width: 100%;
+        aspect-ratio: 2/3;
+        object-fit: cover;
+        border-radius: 6px;
+        margin-bottom: 0.75rem;
+    }
+
+    .similar-movie-item h6 {
+        color: var(--text-primary);
+        font-size: 0.85rem;
+        margin-bottom: 0.25rem;
+        line-height: 1.3;
+    }
+
+    .similarity-score {
+        color: var(--accent-color);
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+        .page-title {
+            font-size: 2rem;
+        }
+
+        .filters-card {
+            padding: 1.5rem;
+        }
+
+        .search-results .row {
+            margin: 0 -0.5rem;
+        }
+
+        .search-results .col-xl-2,
+        .search-results .col-lg-3,
+        .search-results .col-md-4,
+        .search-results .col-sm-6 {
+            padding: 0 0.5rem;
+        }
+
+        .similar-movies-grid {
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function clearFilters() {
+        window.location.href = '{{ url_for("movies") }}';
+    }
+
+    function searchSuggestion(term) {
+        document.getElementById('searchQuery').value = term;
+        document.getElementById('searchForm').submit();
+    }
+
+    function addToWatchlist(movieId) {
+        fetch('/api/add_to_watchlist', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({movie_id: movieId})
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'added') {
+                showNotification('Added to watchlist', 'success');
+            } else if (data.status === 'already_added') {
+                showNotification('Already in watchlist', 'info');
+            }
+        })
+        .catch(error => {
+            showNotification('Error adding to watchlist', 'error');
+        });
+    }
+
+    function showSimilarMovies(movieId) {
+        fetch(`/api/similar_movies/${movieId}`)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('similarMovieTitle').textContent = data.target_movie.title;
+                
+                const grid = document.getElementById('similarMoviesGrid');
+                grid.innerHTML = '';
+                
+                if (data.similar_movies.length > 0) {
+                    data.similar_movies.forEach(movie => {
+                        const item = document.createElement('div');
+                        item.className = 'similar-movie-item';
+                        item.onclick = () => window.location.href = `/watch/${movie.id}`;
+                        
+                        item.innerHTML = `
+                            <img src="${movie.thumbnail || '/static/images/default-movie.jpg'}" alt="${movie.title}">
+                            <h6>${movie.title}</h6>
+                            <div class="similarity-score">${movie.similarity_score}% match</div>
+                        `;
+                        
+                        grid.appendChild(item);
+                    });
+                } else {
+                    grid.innerHTML = '<p class="text-muted text-center">No similar movies found.</p>';
+                }
+                
+                const modal = new bootstrap.Modal(document.getElementById('similarMoviesModal'));
+                modal.show();
+            })
+            .catch(error => {
+                showNotification('Error loading similar movies', 'error');
+            });
+    }
+
+    // Auto-submit form when sort changes
+    document.getElementById('sortBy').addEventListener('change', function() {
+        document.getElementById('searchForm').submit();
+    });
+</script>
+{% endblock %}

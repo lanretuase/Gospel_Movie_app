@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - Gospel Movies{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-4">
+            <!-- Profile Card -->
+            <div class="profile-card">
+                <div class="profile-header">
+                    <div class="profile-avatar">
+                        <i class="fas fa-user-circle fa-5x text-primary"></i>
+                    </div>
+                    <h3 class="profile-name">{{ current_user.first_name }} {{ current_user.last_name }}</h3>
+                    <p class="profile-email">{{ current_user.email }}</p>
+                    <span class="subscription-badge badge-{{ current_user.subscription_tier }}">
+                        <i class="fas fa-crown me-1"></i>{{ current_user.subscription_tier.title() }} Plan
+                    </span>
+                </div>
+                
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">{{ user_stats.movies_watched }}</div>
+                        <div class="stat-label">Movies Watched</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">{{ user_stats.watchlist_count }}</div>
+                        <div class="stat-label">In Watchlist</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">{{ user_stats.total_watch_time }}</div>
+                        <div class="stat-label">Hours Watched</div>
+                    </div>
+                </div>
+
+                <div class="profile-actions">
+                    <button class="btn btn-primary-custom w-100 mb-2">
+                        <i class="fas fa-edit me-2"></i>Edit Profile
+                    </button>
+                    <a href="{{ url_for('subscription_plans') }}" class="btn btn-outline-custom w-100">
+                        <i class="fas fa-crown me-2"></i>Manage Subscription
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <!-- Recent Activity -->
+            <div class="activity-section">
+                <h4 class="section-title">
+                    <i class="fas fa-history me-2"></i>Recent Activity
+                </h4>
+                
+                {% if recent_activity %}
+                <div class="activity-list">
+                    {% for history, movie in recent_activity %}
+                    <div class="activity-item">
+                        <div class="activity-poster">
+                            <img src="{{ movie.thumbnail or '/static/images/default-movie.jpg' }}" 
+                                 alt="{{ movie.title }}" 
+                                 class="poster-img">
+                        </div>
+                        <div class="activity-info">
+                            <h6 class="movie-title">{{ movie.title }}</h6>
+                            <p class="movie-meta">{{ movie.release_year }} • {{ movie.genre }}</p>
+                            <div class="activity-status">
+                                {% if history.completed %}
+                                <span class="status-badge completed">
+                                    <i class="fas fa-check-circle me-1"></i>Completed
+                                </span>
+                                {% else %}
+                                <span class="status-badge watching">
+                                    <i class="fas fa-play-circle me-1"></i>{{ "%.0f"|format(history.progress) }}% watched
+                                </span>
+                                {% endif %}
+                                <span class="watch-date">{{ history.watched_at.strftime('%b %d, %Y') }}</span>
+                            </div>
+                        </div>
+                        <div class="activity-actions">
+                            <a href="{{ url_for('watch_movie', movie_id=movie.id) }}" class="btn btn-sm btn-primary-custom">
+                                {% if history.completed %}
+                                <i class="fas fa-redo me-1"></i>Watch Again
+                                {% else %}
+                                <i class="fas fa-play me-1"></i>Continue
+                                {% endif %}
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-film fa-3x text-muted mb-3"></i>
+                    <h5>No activity yet</h5>
+                    <p class="text-muted">Start watching movies to see your activity here.</p>
+                    <a href="{{ url_for('movies') }}" class="btn btn-primary-custom">
+                        <i class="fas fa-search me-2"></i>Browse Movies
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

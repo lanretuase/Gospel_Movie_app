@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Movie - Admin - Gospel Movies{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="upload-header mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="page-title">
+                    <i class="fas fa-cloud-upload-alt me-3"></i>Upload Movie
+                </h1>
+                <p class="page-subtitle">Add new gospel movie content to the platform</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Form -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="upload-form-card">
+                <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                    <!-- Basic Information -->
+                    <div class="form-section">
+                        <h4 class="section-title">
+                            <i class="fas fa-info-circle me-2"></i>Basic Information
+                        </h4>
+                        
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label for="title" class="form-label">Movie Title *</label>
+                                <input type="text" class="form-control" id="title" name="title" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="release_year" class="form-label">Release Year *</label>
+                                <input type="number" class="form-control" id="release_year" name="release_year" 
+                                       min="1900" max="2030" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description *</label>
+                            <textarea class="form-control" id="description" name="description" rows="4" 
+                                      placeholder="Enter a compelling description of the movie..." required></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="genre" class="form-label">Genre *</label>
+                                <select class="form-select" id="genre" name="genre" required>
+                                    <option value="">Select Genre</option>
+                                    <option value="Drama">Drama</option>
+                                    <option value="Documentary">Documentary</option>
+                                    <option value="Family">Family</option>
+                                    <option value="Biography">Biography</option>
+                                    <option value="Music">Music</option>
+                                    <option value="Historical">Historical</option>
+                                    <option value="Adventure">Adventure</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="duration" class="form-label">Duration (minutes) *</label>
+                                <input type="number" class="form-control" id="duration" name="duration" 
+                                       min="1" max="300" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="director" class="form-label">Director</label>
+                                <input type="text" class="form-control" id="director" name="director">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- File Uploads -->
+                    <div class="form-section">
+                        <h4 class="section-title">
+                            <i class="fas fa-file-upload me-2"></i>File Uploads
+                        </h4>
+
+                        <!-- Video File Upload -->
+                        <div class="mb-4">
+                            <label for="video_file" class="form-label">Video File</label>
+                            <div class="upload-area" id="videoUploadArea">
+                                <input type="file" class="form-control" id="video_file" name="video_file" 
+                                       accept=".mp4,.avi,.mov,.mkv,.webm" style="display: none;">
+                                <div class="upload-content">
+                                    <i class="fas fa-video fa-3x text-primary mb-3"></i>
+                                    <h5>Upload Video File</h5>
+                                    <p class="text-muted">Drag and drop or click to select video file</p>
+                                    <p class="text-muted small">Supported formats: MP4, AVI, MOV, MKV, WebM (Max: 500MB)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Thumbnail Upload -->
+                        <div class="mb-4">
+                            <label for="thumbnail_file" class="form-label">Thumbnail Image</label>
+                            <div class="upload-area" id="thumbnailUploadArea">
+                                <input type="file" class="form-control" id="thumbnail_file" name="thumbnail_file" 
+                                       accept=".png,.jpg,.jpeg,.gif,.webp" style="display: none;">
+                                <div class="upload-content">
+                                    <i class="fas fa-image fa-3x text-success mb-3"></i>
+                                    <h5>Upload Thumbnail</h5>
+                                    <p class="text-muted">Drag and drop or click to select thumbnail image</p>
+                                    <p class="text-muted small">Recommended: 300x450px (2:3 ratio)</p>
+                                </div>
+                                <div class="upload-preview" id="thumbnailPreview" style="display: none;">
+                                    <img id="thumbnailImg" src="" alt="Thumbnail Preview" class="preview-image">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary-custom btn-lg" id="submitBtn">
+                            <i class="fas fa-cloud-upload-alt me-2"></i>Upload Movie
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-lg ms-3" onclick="resetForm()">
+                            <i class="fas fa-undo me-2"></i>Reset Form
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Upload Guidelines -->
+        <div class="col-lg-4">
+            <div class="guidelines-card">
+                <h5 class="card-title">
+                    <i class="fas fa-lightbulb me-2"></i>Upload Guidelines
+                </h5>
+                
+                <div class="guideline-item">
+                    <h6><i class="fas fa-video text-primary me-2"></i>Video Requirements</h6>
+                    <ul>
+                        <li>Maximum file size: 500MB</li>
+                        <li>Supported formats: MP4, AVI, MOV, MKV, WebM</li>
+                        <li>Recommended resolution: 1080p or higher</li>
+                        <li>Aspect ratio: 16:9 preferred</li>
+                    </ul>
+                </div>
+
+                <div class="guideline-item">
+                    <h6><i class="fas fa-image text-success me-2"></i>Thumbnail Guidelines</h6>
+                    <ul>
+                        <li>Recommended size: 300x450px (2:3 ratio)</li>
+                        <li>High quality, clear image</li>
+                        <li>Represents the movie content</li>
+                        <li>No text overlays preferred</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const uploadForm = document.getElementById('uploadForm');
+        const videoUploadArea = document.getElementById('videoUploadArea');
+        const thumbnailUploadArea = document.getElementById('thumbnailUploadArea');
+        const videoFileInput = document.getElementById('video_file');
+        const thumbnailFileInput = document.getElementById('thumbnail_file');
+
+        // Setup drag and drop
+        setupDragAndDrop(videoUploadArea, videoFileInput, 'video');
+        setupDragAndDrop(thumbnailUploadArea, thumbnailFileInput, 'thumbnail');
+
+        function setupDragAndDrop(area, input, type) {
+            area.addEventListener('click', () => input.click());
+
+            area.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                area.classList.add('dragover');
+            });
+
+            area.addEventListener('dragleave', () => {
+                area.classList.remove('dragover');
+            });
+
+            area.addEventListener('drop', (e) => {
+                e.preventDefault();
+                area.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    input.files = files;
+                    handleFileSelect(files[0], type);
+                }
+            });
+
+            input.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleFileSelect(e.target.files[0], type);
+                }
+            });
+        }
+
+        function handleFileSelect(file, type) {
+            if (type === 'thumbnail') {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('thumbnailPreview');
+                    const img = document.getElementById('thumbnailImg');
+                    const uploadContent = thumbnailUploadArea.querySelector('.upload-content');
+                    
+                    img.src = e.target.result;
+                    uploadContent.style.display = 'none';
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+    });
+
+    function resetForm() {
+        if (confirm('Are you sure you want to reset the form?')) {
+            location.reload();
+        }
+    }
+</script>
+{% endblock %}
